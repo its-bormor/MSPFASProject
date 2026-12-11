@@ -2312,7 +2312,7 @@ async function renderFormsReport(container){
         </select>
         <label class="form-label" style="margin:0 0 0 10px">เลือกแบบฟอร์ม:</label>
         <select class="form-select" id="form-sel-type" style="max-width:280px" onchange="previewOfficialForm()">
-          <option value="all_in_one">⭐ พิมพ์ชุดสัญญาครบเซ็ต (กทบ.๐๔+๐๕+๐๓)</option>
+          <option value="all_in_one">ชุดสัญญาครบเซ็ต (กทบ.๐๔+๐๕+๐๓)</option>
           <option value="contract">๑. สัญญากู้ยืมเงิน (แบบ กทบ.๐๔ ๒ หน้า)</option>
           <option value="guarantor">๒. สัญญาค้ำประกัน (แบบ กทบ.๐๕)</option>
           <option value="spouse">๓. คำรับรองยินยอมคู่สมรส (แบบ กทบ.๐๓)</option>
@@ -2441,5 +2441,73 @@ async function risk(c){const r=await api('api/members.php?action=list');const ro
 async function restoreRisk(id){const r=await api('api/members.php?action=update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,risk_status:'normal'})});if(r)nav('risk')}
 async function profile(c){const u=state.user;c.innerHTML=`<div class="card"><div class="card-header"><div><h2 class="card-title">ข้อมูลของฉัน</h2><p class="card-subtitle">ข้อมูลบัญชีผู้ใช้งาน</p></div></div><div class="form-grid"><div><div class="small text-muted">ชื่อผู้ใช้</div><strong>${esc(u.username)}</strong></div><div><div class="small text-muted">ชื่อ-นามสกุล</div><strong>${esc(u.fullname)}</strong></div><div><div class="small text-muted">เบอร์โทรศัพท์</div><strong>${esc(u.phone)}</strong></div><div><div class="small text-muted">สถานภาพสมรส</div><strong>${esc(maritalText(u.marital_status))}</strong> ${u.spouse_name ? `(คู่สมรส: ${esc(u.spouse_name)})` : ''}</div><div><div class="small text-muted">สถานะ</div>${u.risk_status==='normal'?'<span class="badge badge-success">ปกติ</span>':`<span class="badge badge-warning">${esc(u.risk_status)}</span>`}</div></div><div class="divider"></div><button class="btn btn-secondary" onclick="showSelfPassword()">${icon('key')}เปลี่ยนรหัสผ่าน</button></div>`}
 function showSelfPassword(){openModal('เปลี่ยนรหัสผ่าน',`<form id="pw-form"><div class="form-group"><label class="form-label">รหัสผ่านใหม่</label><input type="password" id="new-pw" class="form-control" minlength="8" required></div><div class="form-group"><label class="form-label">ยืนยันรหัสผ่าน</label><input type="password" id="new-pw2" class="form-control" minlength="8" required></div><button class="btn btn-primary btn-block">${icon('shield-lock')}บันทึกรหัสผ่าน</button></form>`);$('#pw-form').addEventListener('submit',async e=>{e.preventDefault();if($('#new-pw').value!==$('#new-pw2').value)return toast('รหัสผ่านไม่ตรงกัน','error');const r=await api('api/members.php?action=update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:state.user.id,password:$('#new-pw').value})});if(r){closeModal();toast('เปลี่ยนรหัสผ่านแล้ว')}})}
-async function boot(){const r=await api('api/auth.php?action=status');state.stationMember=null;state.stationContext=false;if(r?.logged_in){state.user=r.user;renderShell()}else renderLogin()}
+function closeAllCustomSelects(except){
+  document.querySelectorAll('.custom-select.open').forEach(el=>{if(el!==except)el.classList.remove('open');});
+}
+function enhanceSelects(root=document){
+  root.querySelectorAll('select.form-select:not([data-customized="1"])').forEach(sel=>{
+    sel.dataset.customized='1';
+    if(sel.closest('.custom-select'))return;
+    const wrap=document.createElement('div');
+    wrap.className='custom-select';
+    if(sel.style.cssText)wrap.style.cssText=sel.style.cssText;
+    sel.parentNode.insertBefore(wrap,sel);
+    wrap.appendChild(sel);
+    sel.classList.add('custom-select-native');
+    sel.tabIndex=-1;
+    const trigger=document.createElement('button');
+    trigger.type='button';
+    trigger.className='custom-select-trigger';
+    trigger.setAttribute('aria-haspopup','listbox');
+    trigger.setAttribute('aria-expanded','false');
+    trigger.innerHTML=`<span class="custom-select-label"></span><i class="bi bi-chevron-down custom-select-chevron" aria-hidden="true"></i>`;
+    const menu=document.createElement('div');
+    menu.className='custom-select-menu';
+    menu.setAttribute('role','listbox');
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
+
+    const sync=()=>{
+      const opts=Array.from(sel.options);
+      const cur=opts.find(o=>o.selected)||opts[0];
+      trigger.querySelector('.custom-select-label').textContent=cur?cur.textContent:'';
+      trigger.disabled=sel.disabled;
+      menu.innerHTML='';
+      opts.forEach(o=>{
+        const item=document.createElement('button');
+        item.type='button';
+        item.className='custom-select-option'+(o.value===sel.value?' selected':'');
+        item.setAttribute('role','option');
+        item.setAttribute('aria-selected',o.value===sel.value?'true':'false');
+        item.innerHTML=`<span>${esc(o.textContent)}</span>${o.value===sel.value?'<i class="bi bi-check2" aria-hidden="true"></i>':''}`;
+        item.addEventListener('click',e=>{
+          e.stopPropagation();
+          if(sel.value!==o.value){
+            sel.value=o.value;
+            sel.dispatchEvent(new Event('change',{bubbles:true}));
+          }
+          sync();
+          wrap.classList.remove('open');
+          trigger.setAttribute('aria-expanded','false');
+          trigger.focus();
+        });
+        menu.appendChild(item);
+      });
+    };
+    sync();
+    sel.addEventListener('change',sync);
+    trigger.addEventListener('click',e=>{
+      e.stopPropagation();
+      const willOpen=!wrap.classList.contains('open');
+      closeAllCustomSelects(wrap);
+      wrap.classList.toggle('open',willOpen);
+      trigger.setAttribute('aria-expanded',willOpen?'true':'false');
+    });
+  });
+}
+document.addEventListener('click',()=>closeAllCustomSelects(null));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAllCustomSelects(null);});
+const _selectObserver=new MutationObserver(()=>enhanceSelects(document));
+
+async function boot(){_selectObserver.observe(document.body,{childList:true,subtree:true});const r=await api('api/auth.php?action=status');state.stationMember=null;state.stationContext=false;if(r?.logged_in){state.user=r.user;renderShell()}else renderLogin();enhanceSelects(document);}
 document.addEventListener('DOMContentLoaded',boot);

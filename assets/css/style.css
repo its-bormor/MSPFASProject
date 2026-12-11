@@ -285,7 +285,7 @@
   background: #d7efe0;
   color: var(--primary);
 }
-.req-step-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.req-step-label { min-width: 0; white-space: normal; line-height: 1.3; overflow: visible; text-overflow: clip; }
 
 .req-filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .req-pill {
