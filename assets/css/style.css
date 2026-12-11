@@ -219,3 +219,232 @@
     page-break-after: always;
   }
 }
+
+/* ============================================================
+   5-Step Member Request Flow (Select -> Items -> Details -> Summary -> Print)
+   ============================================================ */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+.req-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.req-step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.req-step:disabled { cursor: default; opacity: 1; }
+.req-step-num {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 50%;
+  background: #eef2ef;
+  color: #5b6761;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+.req-step.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: #bfe2cc;
+  font-weight: 700;
+}
+.req-step.active .req-step-num {
+  background: var(--primary);
+  color: #fff;
+}
+.req-step.done {
+  color: var(--text);
+  cursor: pointer;
+}
+.req-step.done:hover {
+  background: #f4f8f5;
+  border-color: var(--border);
+}
+.req-step.done .req-step-num {
+  background: #d7efe0;
+  color: var(--primary);
+}
+.req-step-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.req-filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.req-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.req-pill:hover { border-color: #b7d7c3; color: var(--primary); }
+.req-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.catalog-card.selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(23, 107, 58, 0.12);
+}
+
+.req-selection-bar {
+  position: sticky;
+  bottom: 14px;
+  z-index: 8;
+  margin-top: 20px;
+  padding: 14px 18px;
+  background: #ffffff;
+  border: 1px solid #c6dfd0;
+  border-radius: 13px;
+  box-shadow: 0 12px 28px rgba(15, 79, 42, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.req-selection-info { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.req-selection-count { font-size: 14px; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.req-selection-total { font-size: 16px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+
+.req-total-panel {
+  margin-top: 16px;
+  padding: 16px 18px;
+  background: #f8fbf9;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: grid;
+  gap: 8px;
+}
+.req-total-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.req-total-row.grand {
+  padding-top: 10px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+  font-size: 18px;
+}
+
+.request-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.req-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.req-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #cfe3d6;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
+.req-chip:hover { background: #d9efe2; }
+
+.req-guarantor-grid { display: grid; gap: 14px; }
+.req-guarantor-card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fbfcfb;
+}
+.req-guarantor-title {
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--primary);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.req-summary-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 18px;
+  align-items: start;
+}
+.req-summary-block {
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.req-summary-block:last-of-type { border-bottom: 0; }
+.req-summary-label { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.req-summary-val { font-size: 15px; color: var(--text); line-height: 1.55; }
+.req-summary-sub { font-size: 14px; margin-top: 4px; }
+.req-doc-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+.req-print-hero {
+  text-align: center;
+  padding: 32px 24px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.req-print-badge {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success);
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+}
+.req-print-hero h2 { margin: 0 0 8px; font-size: 22px; }
+.req-print-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0;
+}
+.req-print-mini {
+  text-align: left;
+  margin: 18px auto 0;
+  padding: 16px;
+  background: #f8faf8;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+@media (max-width: 900px) {
+  .req-stepper { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 8px; }
+  .req-step { flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 7px 4px; font-size: 11px; }
+  .req-step-label { white-space: normal; line-height: 1.25; }
+  .req-summary-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .req-selection-bar { position: static; flex-direction: column; align-items: stretch; }
+  .req-selection-bar .btn { width: 100%; }
+  .request-actions { flex-direction: column-reverse; align-items: stretch; }
+  .request-actions .btn { width: 100%; }
+  .req-print-actions { flex-direction: column; }
+  .req-print-actions .btn { width: 100%; }
+}

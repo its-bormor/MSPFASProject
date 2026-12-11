@@ -24,7 +24,7 @@ document.addEventListener('click',e=>{const sb=$('#sidebar');if(!sb||(!sb.classL
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleSidebar(false);});
 async function logout(){const r=await api('api/auth.php?action=logout',{method:'POST'});if(r){state.user=null;state.stationMember=null;state.stationContext=false;state.view='';renderLogin()}}
 function renderLogin(){ $('#app').innerHTML=`<div class="login-page"><section class="login-intro"><div class="login-intro-inner"><div class="login-mark">${icon('building-check')}</div><h1>ระบบบริหารจัดการโครงการประชารัฐ</h1><p>ปุ๋ย ยา และเมล็ดพันธุ์<br>กองทุนหมู่บ้านแม่ยางตาล หมู่ที่ 5<br>อำเภอร้องกวาง จังหวัดแพร่</p><div class="login-points"><div class="login-point">${icon('check-circle-fill')}จัดการคำขอและติดตามสถานะเป็นขั้นตอน</div><div class="login-point">${icon('people-fill')}คณะกรรมการให้บริการสมาชิกผ่าน Station</div><div class="login-point">${icon('shield-check')}กำหนดสิทธิ์และตรวจสอบประวัติการทำรายการ</div></div></div></section><section class="login-panel"><div class="login-card"><h2>เข้าสู่ระบบ</h2><div class="sub">สำหรับสมาชิก คณะกรรมการ และประธานกองทุน</div><div id="alert-area"></div><form id="login-form"><div class="form-group"><label class="form-label">ชื่อผู้ใช้</label><input class="form-control" id="login-user" autocomplete="username" required></div><div class="form-group"><label class="form-label">รหัสผ่าน</label><input type="password" class="form-control" id="login-pass" autocomplete="current-password" required></div><button class="btn btn-primary btn-block" type="submit">${icon('box-arrow-in-right')}เข้าสู่ระบบ</button></form><div class="notice" style="margin-top:18px">สมาชิกที่มาสำนักงานสามารถให้คณะกรรมการดำเนินการแทนผ่านเมนู <strong>บริการสมาชิก</strong> โดยไม่ต้องเปิดเผยรหัสผ่าน</div></div></section></div>`;$('#login-form').addEventListener('submit',async e=>{e.preventDefault();const r=await api('api/auth.php?action=login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#login-user').value.trim(),password:$('#login-pass').value})});if(r){state.user=r.user;state.stationMember=null;state.stationContext=false;state.view='';renderShell()}})}
-async function renderView(v,c){if(v==='dashboard')return dashboard(c);if(v==='station')return station(c);if(v==='members')return members(c);if(v==='catalog')return catalog(c);if(v==='procurement')return procurement(c);if(v==='requests')return requests(c);if(v==='payments')return payments(c);if(v==='ledger')return ledger(c);if(v==='reports')return reports(c);if(v==='line')return line(c);if(v==='approvals')return approvals(c);if(v==='risk')return risk(c);if(v==='new_request')return newRequest(c);if(v==='my_requests')return myRequests(c);if(v==='my_payments')return myPayments(c);if(v==='my_deliveries')return myDeliveries(c);if(v==='profile')return profile(c)}
+async function renderView(v,c){c.className='';if(v==='dashboard')return dashboard(c);if(v==='station')return station(c);if(v==='members')return members(c);if(v==='catalog')return catalog(c);if(v==='procurement')return procurement(c);if(v==='requests')return requests(c);if(v==='payments')return payments(c);if(v==='ledger')return ledger(c);if(v==='reports')return reports(c);if(v==='line')return line(c);if(v==='approvals')return approvals(c);if(v==='risk')return risk(c);if(v==='new_request')return newRequest(c);if(v==='my_requests')return myRequests(c);if(v==='my_payments')return myPayments(c);if(v==='my_deliveries')return myDeliveries(c);if(v==='profile')return profile(c)}
 async function dashboard(c){
  const u=state.user;
  if(u.role==='member'){
@@ -167,17 +167,342 @@ async function markSurvey(){const r=await api('api/catalog.php?action=set_market
 async function closeFiscalYear(){if(!confirm('ยืนยันปิดปีงบประมาณ '+state.fiscalYear.year_be+'? การปิดจะหยุดการยื่นคำขอใหม่ แต่ข้อมูลและหนี้คงค้างจะยังอยู่'))return;const r=await api('api/catalog.php?action=close_year',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fiscal_year_id:state.fiscalYear.id})});if(r)nav('catalog')}
 async function createNextFiscalYear(){const year=Number(state.fiscalYear.year_be)+1;const r=await api('api/catalog.php?action=create_year',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({year_be:year})});if(r)nav('catalog')}
 function showCatalogForm(id){const x=state.catalog.find(i=>i.id==id);openModal(id?'แก้ไขรายการโครงการ':'เพิ่มรายการโครงการ',`<form id="catalog-form" enctype="multipart/form-data"><input type="hidden" id="cat-id" value="${id||''}"><div class="form-grid"><div class="form-group"><label class="form-label">ประเภท</label><select class="form-select" id="cat-category"><option value="fertilizer" ${x?.category==='fertilizer'?'selected':''}>ปุ๋ย</option><option value="medicine" ${x?.category==='medicine'?'selected':''}>ยา</option><option value="seed" ${x?.category==='seed'?'selected':''}>เมล็ดพันธุ์</option><option value="other" ${x?.category==='other'?'selected':''}>อื่น ๆ</option></select></div><div class="form-group"><label class="form-label">ชื่อรายการ</label><input class="form-control" id="cat-name" value="${esc(x?.name)}" required></div></div><div class="form-grid"><div class="form-group"><label class="form-label">หน่วย</label><input class="form-control" id="cat-unit" value="${esc(x?.unit||'รายการ')}" required></div><div class="form-group"><label class="form-label">ราคาอ้างอิงของโครงการ (บาท)</label><input type="number" min="0" step="0.01" class="form-control" id="cat-price" value="${x?.unit_price||0}" required></div></div><div class="form-group"><label class="form-label">รูปสินค้า</label><input class="form-control" id="cat-image" type="file" accept="image/jpeg,image/png,image/webp"><div class="form-help">ถ่ายรูปจากกล้องมือถือหรือเลือกไฟล์ JPG, PNG, WEBP ขนาดไม่เกิน 5MB</div>${x?.image_file?`<div style="margin-top:10px"><img src="uploads/catalog/${encodeURIComponent(x.image_file)}" alt="${esc(x.name)}" style="width:120px;height:90px;object-fit:cover;border-radius:10px"></div>`:''}</div><div class="form-group"><label class="form-label">รายละเอียด</label><textarea class="form-control" id="cat-desc">${esc(x?.description)}</textarea></div><button class="btn btn-primary btn-block">${icon('save')}บันทึก</button></form>`);$('#catalog-form').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData();fd.append('fiscal_year_id',state.fiscalYear.id);fd.append('category',$('#cat-category').value);fd.append('name',$('#cat-name').value.trim());fd.append('unit',$('#cat-unit').value.trim());fd.append('unit_price',$('#cat-price').value);fd.append('description',$('#cat-desc').value);if($('#cat-image').files[0])fd.append('image',$('#cat-image').files[0]);if(id)fd.append('id',id);const r=await api(id?'api/catalog.php?action=update_item':'api/catalog.php?action=create_item',{method:'POST',body:fd});if(r){closeModal();nav('catalog')}})}
-async function newRequest(c){const member=state.stationMember||state.user;if(member.role!=='member')return;const cur=await api('api/catalog.php?action=current');const items=await api('api/catalog.php?action=list&fiscal_year_id='+(cur?.data?.id||''));if(!cur?.data?.request_open){c.innerHTML=`<div class="card">${empty('ขณะนี้ปิดรับคำขอสำหรับปีงบประมาณ '+(cur?.data?.year_be||''),'lock')}</div>`;return}state.catalog=items?.data||[];state.requestDraft=state.requestDraft||{quantities:{},purpose:'',guarantors:[{fullname:'',national_id:'',phone:''},{fullname:'',national_id:'',phone:''},{fullname:'',national_id:'',phone:''}],documents:{}};state.requestStep='select';const d=state.requestDraft;c.className='member-request-root';c.innerHTML=`<div class="member-select-only"><div class="card member-catalog-only"><div class="card-header"><div><h2 class="card-title">เลือกปัจจัยการผลิต</h2><p class="card-subtitle">เลือกสินค้าที่ต้องการยื่นคำขอ แล้วกดดำเนินการต่อ</p></div></div><div class="member-catalog-list">${state.catalog.map(x=>`<div class="catalog-card"><div class="catalog-image">${x.image_file?`<img src="uploads/catalog/${encodeURIComponent(x.image_file)}" alt="${esc(x.name)}" loading="lazy">`:icon(x.category==='seed'?'flower1':x.category==='medicine'?'capsule-pill':'box-seam')}</div><div class="catalog-body"><div class="catalog-name">${esc(x.name)}</div><div class="catalog-meta">${esc(x.unit)}</div><div class="catalog-price">${money(x.unit_price)} บาท</div><div class="qty-control"><button type="button" onclick="changeQty(${x.id},-1)">−</button><input id="qty-${x.id}" type="number" min="0" step="1" value="${Number(d.quantities[x.id]||0)}" onchange="setQty(${x.id},this.value)"><button type="button" onclick="changeQty(${x.id},1)">+</button></div></div></div>`).join('')}</div><div id="member-selection-status" class="text-muted">ยังไม่ได้เลือกรายการ</div><button class="btn btn-primary btn-block" type="button" onclick="reviewRequest()">${icon('arrow-right-circle')} ดูรายการที่เลือกและกรอกข้อมูล</button></div></div>`;updateCart()}
-function reviewRequest(){const items=cartItems();if(!items.length){toast('กรุณาเลือกรายการอย่างน้อย 1 รายการ','error');return}state.requestStep='review';renderRequestReview($('#content'),state.stationMember||state.user)}
-
-function setQty(id,value){state.requestDraft=state.requestDraft||{quantities:{}};state.requestDraft.quantities=state.requestDraft.quantities||{};state.requestDraft.quantities[id]=Math.max(0,Number(value||0));const input=$('#qty-'+id);if(input)input.value=state.requestDraft.quantities[id];updateCart()}
-function saveRequestDetails(){const d=state.requestDraft=state.requestDraft||{quantities:{},purpose:'',guarantors:[],documents:{}};const purpose=$('#req-purpose');if(purpose)d.purpose=purpose.value;d.guarantors=[1,2,3].map(i=>({fullname:$('#g-name-'+i)?.value||'',national_id:$('#g-id-'+i)?.value||'',phone:$('#g-phone-'+i)?.value||''}));d.documents={id_card:!!$('#doc-id_card')?.checked,house_reg:!!$('#doc-house_reg')?.checked,spouse_consent:!!$('#doc-spouse_consent')?.checked,land_deed:!!$('#doc-land_deed')?.checked}}
-function renderRequestReview(c,member){const items=cartItems(),total=items.reduce((s,x)=>s+x.quantity*x.price,0),d=state.requestDraft||{};c.innerHTML=`${state.stationMember?`<div class="station-banner"><div><strong>${icon('person-workspace')} กำลังดำเนินการแทน ${esc(member.fullname)}</strong></div><button class="btn btn-secondary btn-sm" onclick="nav('station')">กลับ Station</button></div>`:''}<div class="member-request-page request-flow-vertical"><div class="card request-review-card"><div class="card-header"><div><div class="small text-muted">ขั้นตอนที่ 2 จาก 2</div><h2 class="card-title">สรุปรายการและรายละเอียดคำขอ</h2><p class="card-subtitle">ตรวจสอบรายการก่อนกรอกข้อมูลและส่งคำขอ คุณสามารถย้อนกลับไปเพิ่มหรือแก้ไขสินค้าได้ทุกเมื่อ</p></div></div><div class="request-review"><div class="section-title">รายการที่เลือก</div>${items.map(x=>`<div class="receipt-row"><span>${esc(x.name)} × ${x.quantity} ${esc(x.unit)}</span><strong>${money(x.quantity*x.price)} บาท</strong></div>`).join('')}<div class="divider"></div><div class="receipt-row review-total"><strong>รวมทั้งสิ้น</strong><strong class="text-success">${money(total)} บาท</strong></div><div class="form-group"><label class="form-label">วัตถุประสงค์ <span class="text-danger">*</span></label><textarea class="form-control" id="req-purpose" placeholder="ระบุวัตถุประสงค์การนำไปใช้" onchange="saveRequestDetails()">${esc(d.purpose||'')}</textarea></div><div class="section-title">ผู้ค้ำประกัน ตามแบบฟอร์มโครงการ (สูงสุด 3 ท่าน)</div>${[1,2,3].map(i=>{const g=(d.guarantors||[])[i-1]||{};return `<div class="form-group"><label class="form-label">ผู้ค้ำประกันคนที่ ${i}</label><input class="form-control" id="g-name-${i}" placeholder="ชื่อ-นามสกุล" value="${esc(g.fullname||'')}" onchange="saveRequestDetails()"><div class="form-grid"><input class="form-control" id="g-id-${i}" placeholder="เลขบัตรประชาชน" value="${esc(g.national_id||'')}" onchange="saveRequestDetails()"><input class="form-control" id="g-phone-${i}" placeholder="เบอร์โทรศัพท์" value="${esc(g.phone||'')}" onchange="saveRequestDetails()"></div></div>`}).join('')}<div class="section-title">เอกสารประกอบ</div><div class="request-docs">${[['id_card','สำเนาบัตรประชาชน'],['house_reg','สำเนาทะเบียนบ้าน'],['spouse_consent','หนังสือยินยอมคู่สมรส'],['land_deed','เอกสารสิทธิ์ที่ดิน']].map(x=>`<label><input type="checkbox" id="doc-${x[0]}" ${d.documents?.[x[0]]?'checked':''} onchange="saveRequestDetails()"> ${x[1]}</label>`).join('')}</div><div class="request-actions"><button class="btn btn-secondary" type="button" onclick="saveRequestDetails();state.requestStep='select';nav('new_request')">${icon('arrow-left')}กลับไปเลือก/แก้ไขรายการ</button><button class="btn btn-primary" type="button" onclick="submitRequest()">${icon('send')}ยืนยันและส่งคำขอ</button></div></div></div></div>`}
-
-function changeQty(id,d){const current=Number(state.requestDraft?.quantities?.[id]||0);setQty(id,Math.max(0,current+d))}
+const REQ_DOC_LIST=[['id_card','สำเนาบัตรประชาชน'],['house_reg','สำเนาทะเบียนบ้าน'],['spouse_consent','หนังสือยินยอมคู่สมรส (กทบ.๐๓)'],['land_deed','เอกสารสิทธิ์ที่ดิน (โฉนด/น.ส.3 ก./น.ส.3)']];
+function ensureRequestDraft(){
+  state.requestDraft=state.requestDraft||{quantities:{},purpose:'',category:'all',guarantors:[{fullname:'',national_id:'',phone:''},{fullname:'',national_id:'',phone:''},{fullname:'',national_id:'',phone:''}],documents:{},createdId:null,createdTotal:0,createdItems:[]};
+  return state.requestDraft;
+}
+function requestStepper(step){
+  const steps=[
+    {id:'select',num:1,label:'เลือกสินค้า'},
+    {id:'items',num:2,label:'รายการที่เลือก'},
+    {id:'details',num:3,label:'กรอกข้อมูล'},
+    {id:'summary',num:4,label:'สรุปทั้งหมด'},
+    {id:'print',num:5,label:'พิมพ์เอกสาร'}
+  ];
+  const idx=steps.findIndex(s=>s.id===step);
+  return `<nav class="req-stepper" aria-label="ขั้นตอนการยื่นคำขอ">${steps.map((s,i)=>{
+    const cls=i<idx?'done':i===idx?'active':'';
+    const clickable=i<idx&&step!=='print';
+    return `<button type="button" class="req-step ${cls}" ${clickable?`onclick="goRequestStep('${s.id}')"`:'disabled'}>
+      <span class="req-step-num">${i<idx?icon('check-lg'):s.num}</span>
+      <span class="req-step-label">${s.label}</span>
+    </button>`;
+  }).join('')}</nav>`;
+}
+function stationBannerHtml(member){
+  if(!state.stationMember)return '';
+  return `<div class="station-banner"><div><strong>${icon('person-workspace')} กำลังดำเนินการแทน ${esc(member.fullname)}</strong></div><button class="btn btn-secondary btn-sm" type="button" onclick="nav('station')">กลับ Station</button></div>`;
+}
+function goRequestStep(step){
+  if(state.requestStep==='details')saveRequestDetails();
+  if(step==='items'||step==='details'||step==='summary'){
+    const items=cartItems();
+    if(!items.length){toast('กรุณาเลือกสินค้าอย่างน้อย 1 รายการ','error');return}
+    if(step==='details'||step==='summary'){
+      const total=items.reduce((s,x)=>s+x.quantity*x.price,0);
+      if(total<10000||total>65000){toast('ยอดคำขอต้องอยู่ระหว่าง 10,000 ถึง 65,000 บาท','error');return}
+    }
+    if(step==='summary'){
+      const d=ensureRequestDraft();
+      if(!(d.purpose||'').trim()){toast('กรุณาระบุวัตถุประสงค์การนำไปใช้','error');return}
+    }
+  }
+  state.requestStep=step;
+  renderRequestStep($('#content'));
+}
+async function newRequest(c){
+  const member=state.stationMember||state.user;
+  if(member.role!=='member')return;
+  const cur=await api('api/catalog.php?action=current');
+  const items=await api('api/catalog.php?action=list&fiscal_year_id='+(cur?.data?.id||''));
+  if(!cur?.data?.request_open){c.innerHTML=`<div class="card">${empty('ขณะนี้ปิดรับคำขอสำหรับปีงบประมาณ '+(cur?.data?.year_be||''),'lock')}</div>`;return}
+  state.catalog=items?.data||[];
+  ensureRequestDraft();
+  if(!state.requestStep)state.requestStep='select';
+  renderRequestStep(c);
+}
+function renderRequestStep(c){
+  if(!c)return;
+  const member=state.stationMember||state.user;
+  const step=state.requestStep||'select';
+  if(step==='select')return renderRequestSelect(c,member);
+  if(step==='items')return renderRequestItems(c,member);
+  if(step==='details')return renderRequestDetails(c,member);
+  if(step==='summary')return renderRequestSummary(c,member);
+  if(step==='print')return renderRequestPrint(c,member);
+}
+function setCatalogFilter(cat){
+  ensureRequestDraft().category=cat;
+  renderRequestStep($('#content'));
+}
+function renderRequestSelect(c,member){
+  const d=ensureRequestDraft();
+  const cat=d.category||'all';
+  const cats=[['all','ทั้งหมด'],['fertilizer','ปุ๋ย'],['medicine','ยา/เคมีภัณฑ์'],['seed','เมล็ดพันธุ์'],['other','อื่นๆ']];
+  const list=cat==='all'?state.catalog:state.catalog.filter(x=>(x.category||'other')===cat);
+  c.innerHTML=`<div class="member-request-root">
+    ${stationBannerHtml(member)}
+    ${requestStepper('select')}
+    <div class="card member-catalog-only">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">1. เลือกสินค้าและปัจจัยการผลิต</h2>
+          <p class="card-subtitle">เลือกจำนวนที่ต้องการ (วงเงินคำขอ 10,000 – 65,000 บาท) แล้วกดดูรายการที่เลือก</p>
+        </div>
+        <div class="req-filter-pills">${cats.map(x=>`<button type="button" class="req-pill ${cat===x[0]?'active':''}" onclick="setCatalogFilter('${x[0]}')">${x[1]}</button>`).join('')}</div>
+      </div>
+      <div class="member-catalog-list">${list.length?list.map(x=>{
+        const qty=Number(d.quantities[x.id]||0);
+        return `<div class="catalog-card ${qty>0?'selected':''}" id="cat-card-${x.id}">
+          <div class="catalog-image">${x.image_file?`<img src="uploads/catalog/${encodeURIComponent(x.image_file)}" alt="${esc(x.name)}" loading="lazy">`:icon(x.category==='seed'?'flower1':x.category==='medicine'?'capsule-pill':'box-seam')}</div>
+          <div class="catalog-body">
+            <div class="catalog-name">${esc(x.name)}</div>
+            <div class="catalog-meta">${esc(x.description||x.unit)} · ต่อ ${esc(x.unit)}</div>
+            <div class="catalog-price tabular-nums">${money(x.unit_price)} บาท</div>
+            <div class="qty-control">
+              <button type="button" aria-label="ลดจำนวน" onclick="changeQty(${x.id},-1)">−</button>
+              <input id="qty-${x.id}" type="number" min="0" step="1" value="${qty}" onchange="setQty(${x.id},this.value)">
+              <button type="button" aria-label="เพิ่มจำนวน" onclick="changeQty(${x.id},1)">+</button>
+            </div>
+          </div>
+        </div>`;
+      }).join(''):empty('ไม่มีรายการในหมวดหมู่นี้','boxes')}</div>
+      <div id="member-selection-bar" class="req-selection-bar"></div>
+    </div>
+  </div>`;
+  updateCart();
+}
+function renderRequestItems(c,member){
+  const items=cartItems();
+  const total=items.reduce((s,x)=>s+x.quantity*x.price,0);
+  const valid=total>=10000&&total<=65000;
+  const rangeMsg=total<10000?`ยอดรวมต่ำกว่าเกณฑ์ขั้นต่ำ 10,000 บาท (ขาดอีก ${money(10000-total)} บาท)`:total>65000?`ยอดรวมเกินวงเงินสูงสุด 65,000 บาท (เกิน ${money(total-65000)} บาท)`:'ยอดรวมอยู่ในเกณฑ์ที่กำหนด (10,000 – 65,000 บาท)';
+  c.innerHTML=`<div class="member-request-root">
+    ${stationBannerHtml(member)}
+    ${requestStepper('items')}
+    <div class="card req-step-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">2. ตรวจสอบรายการสินค้าที่เลือก</h2>
+          <p class="card-subtitle">ตรวจสอบจำนวนและยอดรวมก่อนเข้าสู่หน้ากรอกข้อมูลคำขอ</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="goRequestStep('select')">${icon('plus-lg')}เลือกสินค้าเพิ่ม</button>
+      </div>
+      ${items.length?`<div class="table-wrap">
+        <table class="table req-items-table">
+          <thead><tr><th>รายการสินค้า</th><th class="text-right">ราคา/หน่วย</th><th style="width:160px;text-align:center">จำนวน</th><th class="text-right">รวมเป็นเงิน</th><th style="width:70px"></th></tr></thead>
+          <tbody>${items.map(x=>`<tr>
+            <td><strong>${esc(x.name)}</strong><div class="small text-muted">หน่วย: ${esc(x.unit)}</div></td>
+            <td class="text-right tabular-nums">${money(x.price)} บาท</td>
+            <td><div class="qty-control"><button type="button" onclick="changeQty(${x.catalog_item_id},-1,true)">−</button><input id="qty-${x.catalog_item_id}" type="number" min="0" step="1" value="${x.quantity}" onchange="setQty(${x.catalog_item_id},this.value,true)"><button type="button" onclick="changeQty(${x.catalog_item_id},1,true)">+</button></div></td>
+            <td class="text-right tabular-nums"><strong>${money(x.quantity*x.price)} บาท</strong></td>
+            <td class="text-right"><button type="button" class="btn btn-secondary btn-sm" title="ลบรายการ" onclick="setQty(${x.catalog_item_id},0,true)">${icon('trash')}</button></td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <div class="req-total-panel">
+        <div class="req-total-row"><span>จำนวนรายการทั้งหมด</span><strong class="tabular-nums">${items.length} รายการ</strong></div>
+        <div class="req-total-row"><span>อัตราดอกเบี้ยโครงการ</span><strong>6% ต่อปี</strong></div>
+        <div class="req-total-row grand"><span>ยอดรวมคำขอสุทธิ</span><strong class="tabular-nums ${valid?'text-success':'text-danger'}">${money(total)} บาท</strong></div>
+      </div>
+      <div class="alert ${valid?'alert-success':'alert-warning'}" style="margin-top:14px">${icon(valid?'check-circle':'exclamation-triangle')} ${rangeMsg}</div>
+      `:empty('ยังไม่ได้เลือกสินค้า','basket2')}
+      <div class="request-actions">
+        <button class="btn btn-secondary" type="button" onclick="goRequestStep('select')">${icon('arrow-left')}กลับไปเลือกสินค้า</button>
+        <button class="btn btn-primary" type="button" ${valid?'':'disabled'} onclick="goRequestStep('details')">ถัดไป: กรอกข้อมูลคำขอ ${icon('arrow-right')}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function fillPurposeChip(text){
+  const el=$('#req-purpose');
+  if(!el)return;
+  el.value=el.value.trim()?el.value.trim()+' / '+text:text;
+  saveRequestDetails();
+}
+function renderRequestDetails(c,member){
+  const d=ensureRequestDraft();
+  const chips=['จัดซื้อปุ๋ยบำรุงพืชผลทางการเกษตร','จัดซื้อเมล็ดพันธุ์สำหรับเพาะปลูก','จัดซื้อสารป้องกันกำจัดศัตรูพืช'];
+  c.innerHTML=`<div class="member-request-root">
+    ${stationBannerHtml(member)}
+    ${requestStepper('details')}
+    <div class="card req-step-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">3. กรอกข้อมูลคำขอและผู้ค้ำประกัน</h2>
+          <p class="card-subtitle">กรอกวัตถุประสงค์ รายชื่อผู้ค้ำประกัน และตรวจสอบเอกสารประกอบตามระเบียบ กทบ.</p>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">วัตถุประสงค์การขอกู้ยืม <span class="text-danger">*</span></label>
+        <div class="req-chips">${chips.map(t=>`<button type="button" class="req-chip" onclick="fillPurposeChip('${esc(t)}')">+ ${esc(t)}</button>`).join('')}</div>
+        <textarea class="form-control" id="req-purpose" placeholder="ระบุวัตถุประสงค์การนำไปใช้ เช่น เพื่อจัดซื้อปุ๋ยใส่สวนลำไย/นาข้าว" onchange="saveRequestDetails()">${esc(d.purpose||'')}</textarea>
+      </div>
+      <div class="section-title">ข้อมูลผู้ค้ำประกัน (สูงสุด 3 ท่าน ตามแบบฟอร์ม กทบ.๐๕)</div>
+      <div class="req-guarantor-grid">${[1,2,3].map(i=>{
+        const g=(d.guarantors||[])[i-1]||{};
+        return `<div class="req-guarantor-card">
+          <div class="req-guarantor-title">${icon('person-check')} ผู้ค้ำประกันคนที่ ${i}</div>
+          <div class="form-group"><label class="form-label">ชื่อ-นามสกุล</label><input class="form-control" id="g-name-${i}" placeholder="ระบุชื่อ-นามสกุล" value="${esc(g.fullname||'')}" onchange="saveRequestDetails()"></div>
+          <div class="form-grid">
+            <div class="form-group" style="margin-bottom:0"><label class="form-label">เลขบัตรประชาชน</label><input class="form-control" id="g-id-${i}" placeholder="13 หลัก" value="${esc(g.national_id||'')}" onchange="saveRequestDetails()"></div>
+            <div class="form-group" style="margin-bottom:0"><label class="form-label">เบอร์โทรศัพท์</label><input class="form-control" id="g-phone-${i}" placeholder="08x-xxx-xxxx" value="${esc(g.phone||'')}" onchange="saveRequestDetails()"></div>
+          </div>
+        </div>`;
+      }).join('')}</div>
+      <div class="section-title">เอกสารประกอบคำขอ (Checklist)</div>
+      <div class="request-docs">${REQ_DOC_LIST.map(x=>`<label><input type="checkbox" id="doc-${x[0]}" ${d.documents?.[x[0]]?'checked':''} onchange="saveRequestDetails()"> ${x[1]}</label>`).join('')}</div>
+      <div class="request-actions">
+        <button class="btn btn-secondary" type="button" onclick="goRequestStep('items')">${icon('arrow-left')}ย้อนกลับ: รายการที่เลือก</button>
+        <button class="btn btn-primary" type="button" onclick="goRequestStep('summary')">ถัดไป: สรุปทั้งหมด ${icon('arrow-right')}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderRequestSummary(c,member){
+  const items=cartItems(),total=items.reduce((s,x)=>s+x.quantity*x.price,0),d=ensureRequestDraft();
+  const gs=(d.guarantors||[]).filter(x=>(x.fullname||'').trim());
+  const docs=REQ_DOC_LIST.filter(x=>d.documents?.[x[0]]);
+  c.innerHTML=`<div class="member-request-root">
+    ${stationBannerHtml(member)}
+    ${requestStepper('summary')}
+    <div class="req-summary-grid">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">4. สรุปข้อมูลคำขอทั้งหมด</h2>
+            <p class="card-subtitle">ตรวจสอบความถูกต้องของข้อมูลผู้กู้ ผู้ค้ำประกัน และรายการสินค้าก่อนยืนยันส่ง</p>
+          </div>
+        </div>
+        <div class="req-summary-block">
+          <div class="req-summary-label">ผู้ยื่นคำขอ</div>
+          <div class="req-summary-val"><strong>${esc(member.fullname)}</strong> · ${esc(member.phone||'-')}</div>
+          <div class="small text-muted">${esc(member.address||'-')}</div>
+        </div>
+        <div class="req-summary-block">
+          <div class="req-summary-label">วัตถุประสงค์การขอกู้ยืม</div>
+          <div class="req-summary-val">${esc(d.purpose||'-')}</div>
+        </div>
+        <div class="req-summary-block">
+          <div class="req-summary-label">ผู้ค้ำประกัน (${gs.length} ท่าน)</div>
+          ${gs.length?gs.map((g,idx)=>`<div class="req-summary-sub">${idx+1}. <strong>${esc(g.fullname)}</strong> · บัตร ปชช. ${esc(g.national_id||'-')} · โทร ${esc(g.phone||'-')}</div>`).join(''):'<div class="text-muted small">ไม่ได้ระบุผู้ค้ำประกัน</div>'}
+        </div>
+        <div class="req-summary-block">
+          <div class="req-summary-label">เอกสารประกอบที่เตรียมไว้ (${docs.length}/${REQ_DOC_LIST.length} รายการ)</div>
+          ${docs.length?`<div class="req-doc-badges">${docs.map(x=>`<span class="badge badge-success">${icon('check2')} ${esc(x[1])}</span>`).join('')}</div>`:'<div class="text-muted small">ยังไม่ได้ติ๊กเลือกเอกสารประกอบ</div>'}
+        </div>
+        <div class="request-actions" style="margin-top:18px">
+          <button class="btn btn-secondary" type="button" onclick="goRequestStep('details')">${icon('pencil')}แก้ไขข้อมูลคำขอ</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">สรุปรายการสินค้าและวงเงิน</h2>
+            <p class="card-subtitle">รายการปัจจัยการผลิตที่จะยื่นคำขอ</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="goRequestStep('items')">${icon('pencil')}แก้รายการ</button>
+        </div>
+        <div class="receipt">
+          ${items.map(x=>`<div class="receipt-row"><span>${esc(x.name)} × ${x.quantity} ${esc(x.unit)}</span><strong class="tabular-nums">${money(x.quantity*x.price)} บาท</strong></div>`).join('')}
+          <div class="divider"></div>
+          <div class="receipt-row"><span>อัตราดอกเบี้ย</span><span>6% ต่อปี</span></div>
+          <div class="receipt-row review-total"><strong>ยอดคำขอรวมทั้งสิ้น</strong><strong class="text-success tabular-nums">${money(total)} บาท</strong></div>
+        </div>
+        <div class="notice" style="margin-top:16px">เมื่อกดยืนยันส่งคำขอแล้ว ระบบจะพาไปยังหน้าพิมพ์เอกสารเพื่อลงลายมือชื่อทันที</div>
+        <button class="btn btn-primary btn-block" style="margin-top:14px" type="button" onclick="submitRequest()">${icon('send')}ยืนยันและส่งคำขอ</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderRequestPrint(c,member){
+  const d=ensureRequestDraft();
+  const reqId=d.createdId;
+  const items=d.createdItems||[];
+  const total=d.createdTotal||0;
+  c.innerHTML=`<div class="member-request-root">
+    ${stationBannerHtml(member)}
+    ${requestStepper('print')}
+    <div class="card req-print-hero">
+      <div class="req-print-badge">${icon('check-circle-fill')}</div>
+      <h2>ส่งคำขอ #${esc(reqId)} เรียบร้อยแล้ว</h2>
+      <p class="text-muted">ยอดคำขอรวม <strong class="text-success tabular-nums">${money(total)} บาท</strong> · สถานะปัจจุบัน: <span class="badge badge-warning">รอคณะกรรมการตรวจสอบ</span></p>
+      <div class="req-print-actions">
+        <button class="btn btn-primary" type="button" onclick="quickPrintProposal(${reqId})">${icon('printer')}พิมพ์ใบคำขอกู้ยืม (กทบ.๐๑/๐๒) เพื่อเซ็นต์</button>
+        <button class="btn btn-secondary" type="button" onclick="printOfficialFormModal(${reqId})">${icon('file-earmark-text')}เลือกพิมพ์เอกสารชุดสัญญาทั้งหมด</button>
+      </div>
+      ${items.length?`<div class="req-print-mini">
+        <div class="section-title" style="margin-top:0">รายการที่บันทึกในคำขอ #${esc(reqId)}</div>
+        ${items.map(x=>`<div class="receipt-row"><span>${esc(x.name)} × ${x.quantity} ${esc(x.unit)}</span><strong class="tabular-nums">${money(x.quantity*x.price)} บาท</strong></div>`).join('')}
+      </div>`:''}
+      <div class="request-actions" style="justify-content:center;margin-top:20px">
+        <button class="btn btn-secondary" type="button" onclick="finishRequestFlow()">${icon('list-ul')}ดูรายการคำขอทั้งหมด</button>
+        <button class="btn btn-secondary" type="button" onclick="resetAndNewRequest()">${icon('plus-lg')}ยื่นคำขอใหม่</button>
+      </div>
+    </div>
+  </div>`;
+}
+async function quickPrintProposal(requestId){
+  const r=await api(`api/reports.php?action=form_data&request_id=${requestId}`);
+  if(!r||!r.form_data)return;
+  printDocumentHtml(generateFormHtml('proposal',r.form_data),officialFormTitle('proposal'));
+}
+function finishRequestFlow(){
+  state.requestDraft=null;state.requestStep='select';
+  state.stationMember?nav('station'):nav('my_requests');
+}
+function resetAndNewRequest(){
+  state.requestDraft=null;state.requestStep='select';
+  nav('new_request');
+}
+function setQty(id,value,rerender=false){
+  const d=ensureRequestDraft();
+  d.quantities[id]=Math.max(0,Math.floor(Number(value||0)));
+  const input=$('#qty-'+id);if(input)input.value=d.quantities[id];
+  const card=$('#cat-card-'+id);if(card)card.classList.toggle('selected',d.quantities[id]>0);
+  if(rerender)return renderRequestStep($('#content'));
+  updateCart();
+}
+function saveRequestDetails(){
+  const d=ensureRequestDraft();
+  const purpose=$('#req-purpose');if(purpose)d.purpose=purpose.value;
+  if($('#g-name-1'))d.guarantors=[1,2,3].map(i=>({fullname:$('#g-name-'+i)?.value||'',national_id:$('#g-id-'+i)?.value||'',phone:$('#g-phone-'+i)?.value||''}));
+  if($('#doc-id_card'))d.documents={id_card:!!$('#doc-id_card')?.checked,house_reg:!!$('#doc-house_reg')?.checked,spouse_consent:!!$('#doc-spouse_consent')?.checked,land_deed:!!$('#doc-land_deed')?.checked};
+}
+function changeQty(id,delta,rerender=false){const current=Number(state.requestDraft?.quantities?.[id]||0);setQty(id,Math.max(0,current+delta),rerender)}
 function cartItems(){const draft=state.requestDraft||{quantities:{}};return (state.catalog||[]).map(x=>({catalog_item_id:x.id,quantity:Number(draft.quantities?.[x.id]||0),name:x.name,unit:x.unit,price:Number(x.unit_price)})).filter(x=>x.quantity>0)}
-function updateCart(){const items=cartItems(),total=items.reduce((s,x)=>s+x.quantity*x.price,0),el=$('#cart-box');if(!el)return;el.innerHTML=items.length?`${items.map(x=>`<div class="receipt-row"><span>${esc(x.name)} × ${x.quantity}</span><strong>${money(x.quantity*x.price)}</strong></div>`).join('')}<div class="receipt-row"><strong>รวมคำขอ</strong><strong class="text-success">${money(total)} บาท</strong></div>`:'<div class="empty" style="padding:18px">ยังไม่ได้เลือกรายการ</div>'}
-async function submitRequest(e){if(e&&e.preventDefault)e.preventDefault();saveRequestDetails();const member=state.stationMember||state.user,items=cartItems(),total=items.reduce((s,x)=>s+x.quantity*x.price,0),draft=state.requestDraft;if(total<10000||total>65000){toast('ยอดคำขอต้องอยู่ระหว่าง 10,000 ถึง 65,000 บาท','error');return}if(!draft.purpose){toast('กรุณาระบุวัตถุประสงค์การนำไปใช้','error');return}const gs=(draft.guarantors||[]).map(x=>({fullname:(x.fullname||'').trim(),national_id:(x.national_id||'').trim(),phone:(x.phone||'').trim()})).filter(x=>x.fullname);const body={member_id:state.stationMember?member.id:undefined,items,purpose:draft.purpose.trim(),guarantors:gs,checklist_documents:draft.documents||{}};const r=await api('api/requests.php?action=create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(r){toast(r.message);state.requestDraft=null;state.requestStep='select';state.stationMember?nav('station'):nav('my_requests')}}
+function updateCart(){
+  const items=cartItems(),total=items.reduce((s,x)=>s+x.quantity*x.price,0);
+  const bar=$('#member-selection-bar');
+  if(!bar)return;
+  const valid=total>=10000&&total<=65000;
+  const statusText=!items.length?'ยังไม่ได้เลือกสินค้า':total<10000?`ขาดอีก ${money(10000-total)} บาท ถึงขั้นต่ำ 10,000`:total>65000?`เกินวงเงินสูงสุด ${money(total-65000)} บาท`:'พร้อมดำเนินการต่อ';
+  bar.innerHTML=`<div class="req-selection-info">
+    <div class="req-selection-count">${icon('basket2')} เลือกแล้ว <strong>${items.length}</strong> รายการ</div>
+    <div class="req-selection-total tabular-nums">รวม <strong>${money(total)} บาท</strong> <span class="badge ${!items.length?'badge-neutral':valid?'badge-success':'badge-warning'}">${statusText}</span></div>
+  </div>
+  <button class="btn btn-primary" type="button" ${items.length?'':'disabled'} onclick="goRequestStep('items')">ถัดไป: ดูรายการที่เลือก ${icon('arrow-right')}</button>`;
+}
+async function submitRequest(e){
+  if(e&&e.preventDefault)e.preventDefault();
+  saveRequestDetails();
+  const member=state.stationMember||state.user,items=cartItems(),total=items.reduce((s,x)=>s+x.quantity*x.price,0),draft=ensureRequestDraft();
+  if(total<10000||total>65000){toast('ยอดคำขอต้องอยู่ระหว่าง 10,000 ถึง 65,000 บาท','error');return}
+  if(!draft.purpose||!draft.purpose.trim()){toast('กรุณาระบุวัตถุประสงค์การนำไปใช้','error');return}
+  const gs=(draft.guarantors||[]).map(x=>({fullname:(x.fullname||'').trim(),national_id:(x.national_id||'').trim(),phone:(x.phone||'').trim()})).filter(x=>x.fullname);
+  const body={member_id:state.stationMember?member.id:undefined,items,purpose:draft.purpose.trim(),guarantors:gs,checklist_documents:draft.documents||{}};
+  const r=await api('api/requests.php?action=create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r){
+    toast(r.message);
+    draft.createdId=r.id;
+    draft.createdTotal=total;
+    draft.createdItems=items;
+    draft.quantities={};
+    state.requestStep='print';
+    renderRequestStep($('#content'));
+  }
+}
 async function myRequests(c){const member=state.stationMember||state.user;const r=await api('api/requests.php?action=list&member_id='+(state.stationMember?member.id:''));state.requests=r?.data||[];c.innerHTML=`${state.stationMember?`<div class="station-banner"><strong>${icon('person-workspace')} กำลังดำเนินการแทน ${esc(member.fullname)}</strong><button class="btn btn-secondary btn-sm" onclick="nav('station')">กลับ Station</button></div>`:''}<div class="card"><div class="card-header"><div><h2 class="card-title">คำขอและสัญญา</h2><p class="card-subtitle">ติดตามขั้นตอนตั้งแต่ยื่นคำขอจนถึงชำระคืน</p></div></div>${state.requests.length?`<div class="table-wrap"><table class="table"><thead><tr><th>วันที่</th><th>ปี</th><th>ยอดคำขอ</th><th>สถานะ</th><th>การดำเนินการ</th></tr></thead><tbody>${state.requests.map(x=>`<tr><td>${new Date(x.created_at).toLocaleDateString('th-TH')}</td><td>${esc(x.year_be||'-')}</td><td>${money(x.amount_requested)} บาท</td><td>${badge(x.status)}</td><td><button class="btn btn-secondary btn-sm" onclick="requestDetail(${x.id})">${icon('eye')}รายละเอียด</button><button class="btn btn-secondary btn-sm" style="margin-left:5px" onclick="printOfficialFormModal(${x.id})">${icon('printer')}พิมพ์เอกสาร</button>${x.status==='contract_pending'?`<button class="btn btn-primary btn-sm" style="margin-left:5px" onclick="confirmContract(${x.id})">${icon('pen')}ยืนยันสัญญา</button>`:''}${x.status==='revision_requested'?`<button class="btn btn-warning btn-sm" style="margin-left:5px" onclick="reviseRequest(${x.id})">${icon('arrow-repeat')}ส่งกลับเข้าตรวจ</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:empty('ยังไม่มีคำขอ','file-earmark-text')}</div>`}
 async function requestDetail(id){const r=await api('api/requests.php?action=detail&id='+id);if(!r)return;const x=r.data;openModal('รายละเอียดคำขอ #'+x.id,`<div class="grid grid-2"><div><div class="small text-muted">สมาชิก</div><strong>${esc(x.member_name)}</strong></div><div><div class="small text-muted">ยอดคำขอ</div><strong>${money(x.amount_requested)} บาท</strong></div></div><div class="section-title">สถานะ</div>${timeline(x)}<div class="section-title">รายการ</div><div class="table-wrap"><table class="table"><thead><tr><th>รายการ</th><th>จำนวน</th><th>ราคา</th><th>รวม</th></tr></thead><tbody>${(x.items||[]).map(i=>`<tr><td>${esc(i.item_name_snapshot)}</td><td>${i.quantity} ${esc(i.unit_snapshot)}</td><td>${money(i.unit_price_snapshot)}</td><td>${money(i.line_total)}</td></tr>`).join('')}</tbody></table></div><div class="section-title">ผู้ค้ำประกัน</div>${(x.guarantors||[]).length?(x.guarantors||[]).map(g=>`<div class="notice">${esc(g.guarantor_no)}. ${esc(g.fullname)} · ${esc(g.national_id||'-')} · ${esc(g.phone||'-')}</div>`).join(''):empty('ไม่มีข้อมูลผู้ค้ำประกัน','people')}${x.revision_note?`<div class="alert alert-warning" style="margin-top:15px">${esc(x.revision_note)}</div>`:''}`,`<button class="btn btn-secondary" onclick="closeModal()">ปิด</button><button class="btn btn-primary" onclick="printOfficialFormModal(${id})">${icon('printer')}พิมพ์แบบฟอร์ม/สัญญา</button>`)}
 async function confirmContract(id){openModal('ยืนยันสัญญาและกำหนดแผนชำระ',`<form id="contract-form"><div class="form-group"><label class="form-label">รูปแบบการชำระ</label><select class="form-select" id="pay-mode"><option value="installment">แบ่งชำระเป็นงวด</option><option value="lump_sum">ชำระเป็นก้อน</option></select></div><div class="form-grid"><div class="form-group"><label class="form-label">จำนวนงวด</label><input type="number" min="1" max="60" class="form-control" id="pay-count" value="12"></div><div class="form-group"><label class="form-label">หักเงินค้ำประกันความเสี่ยง (ถ้ามี)</label><input type="number" min="0" class="form-control" id="risk-deduction" value="0"></div></div><div class="form-group"><label class="form-label">วันครบกำหนดงวดแรก</label><input type="date" class="form-control" id="first-due" value="${new Date().toISOString().slice(0,10)}"></div><div class="notice">ระบบจะคำนวณดอกเบี้ยตามอัตรา 6% ต่อปีตามข้อมูลโครงการ และสร้างตารางงวดสำหรับติดตามการชำระ</div><button class="btn btn-primary btn-block">${icon('check2-circle')}ยืนยันสัญญา</button></form>`);$('#contract-form').addEventListener('submit',async e=>{e.preventDefault();const r=await api('api/requests.php?action=confirm_contract'+(state.stationMember?'&member_id='+state.stationMember.id:''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payment_mode:$('#pay-mode').value,installment_count:$('#pay-count').value,risk_deduction:$('#risk-deduction').value,first_due_date:$('#first-due').value})});if(r){closeModal();nav('my_requests')}})}
