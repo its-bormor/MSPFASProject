@@ -970,7 +970,7 @@ function printDocumentHtml(contentHtml, title = 'พิมพ์แบบฟอ�
   <style>
     @page {
       size: A4 portrait;
-      margin: 15mm 15mm 15mm 15mm;
+      margin: 11mm 14mm 11mm 14mm;
     }
     * { box-sizing: border-box; }
     body {
@@ -979,8 +979,8 @@ function printDocumentHtml(contentHtml, title = 'พิมพ์แบบฟอ�
       background: #fff;
       margin: 0;
       padding: 0;
-      font-size: 13.5pt;
-      line-height: 1.65;
+      font-size: 12pt;
+      line-height: 1.5;
     }
     .print-doc {
       width: 100%;
@@ -989,12 +989,13 @@ function printDocumentHtml(contentHtml, title = 'พิมพ์แบบฟอ�
     }
     .page-container {
       position: relative;
-      min-height: 250mm;
       page-break-after: always;
+      break-after: page;
       box-sizing: border-box;
     }
     .page-container:last-child {
-      page-break-after: avoid;
+      page-break-after: auto;
+      break-after: auto;
     }
     .page-break {
       page-break-before: always;
@@ -1005,32 +1006,32 @@ function printDocumentHtml(contentHtml, title = 'พิมพ์แบบฟอ�
     }
     .ktb-form-code {
       text-align: right;
-      font-size: 11pt;
+      font-size: 10.5pt;
       font-weight: 700;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
     .ktb-title {
       text-align: center;
-      font-size: 16.5pt;
+      font-size: 15pt;
       font-weight: 800;
-      margin: 4px 0 10px 0;
+      margin: 2px 0 6px 0;
     }
     .ktb-header-table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 8px;
+      margin-bottom: 5px;
     }
     .ktb-header-table td {
       border: 0 !important;
-      padding: 2px 0;
-      font-size: 13pt;
+      padding: 1px 0;
+      font-size: 12pt;
     }
     .doc-p {
-      text-indent: 2.8rem;
+      text-indent: 2.3rem;
       text-align: justify;
-      margin-bottom: 8px;
-      font-size: 13.5pt;
-      line-height: 1.65;
+      margin: 0 0 5px 0;
+      font-size: 12pt;
+      line-height: 1.5;
     }
     .doc-fill {
       border-bottom: 1px dotted #000;
@@ -1051,16 +1052,16 @@ function printDocumentHtml(contentHtml, title = 'พิมพ์แบบฟอ�
     .sig-table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 24px;
+      margin-top: 14px;
       page-break-inside: avoid;
     }
     .sig-table td {
       border: 0 !important;
       text-align: center;
       vertical-align: top;
-      padding: 8px 4px;
-      font-size: 12.5pt;
-      line-height: 1.5;
+      padding: 5px 4px;
+      font-size: 11.5pt;
+      line-height: 1.42;
     }
     .official-report-header {
       text-align: center;
@@ -2402,34 +2403,75 @@ function officialFormTitle(type){
 }
 function generateFormHtml(type, d){
   const req=d.request||{}, items=d.items||[], gs=d.guarantors||[], ins=d.installments||[], plan=d.payment_plan, v=d.village_info||{}, officers=d.officers||{};
-  const committees=officers.committees||[], president=officers.president||'ประธานกองทุนหมู่บ้าน';
-  const fill=(x)=>'<span class="doc-fill">'+esc(x||'................................................')+'</span>';
-  const clause=(n,s)=>'<p class="doc-p"><strong>ข้อ '+n+'.</strong> '+s+'</p>';
-  const date=getThaiDateParts(req.created_at), dateText=toThaiDigits(date.day)+' เดือน '+date.month+' พ.ศ. '+toThaiDigits(date.year);
-  const no=toThaiDigits(req.year_be||'')+'/'+toThaiDigits(String(req.id||'').padStart(4,'0'));
-  const header=(code,title)=>'<div class="ktb-form-code">แบบ '+code+'</div>'+getKtbLogoSvg(48)+'<div class="ktb-title">'+title+'</div><table class="ktb-header-table"><tr><td>เลขที่ '+fill(no)+'</td><td style="text-align:right">ทำที่ '+esc(v.name||'กองทุนหมู่บ้าน')+'</td></tr><tr><td colspan="2" style="text-align:right">วันที่ '+fill(dateText)+'</td></tr></table>';
-  const sign=(label,person)=>'<td><br><br>ลงชื่อ ................................................<br>('+esc(person||'................................................')+')<br>'+label+'</td>';
-  const sig=(rows)=>'<table class="sig-table"><tbody>'+rows.map(r=>'<tr>'+r.map(x=>sign(x[0],x[1])).join('')+'</tr>').join('')+'</tbody></table>';
-  const page=(code,title,body)=>'<section class="page-container ktb-page">'+header(code,title)+body+'<div class="marginal-sign">ลงชื่อ ..................................... กำกับทุกหน้า</div></section>';
+  const committees=officers.committees||[], president=officers.president||'';
+  const blank=(w='110px')=>'<span class="doc-fill" style="display:inline-block;min-width:'+w+'">&nbsp;</span>';
+  const fill=(x,w='90px')=>x!==undefined&&x!==null&&String(x).trim()!==''?'<span class="doc-fill">'+esc(x)+'</span>':blank(w);
+  const clause=(n,s)=>'<p class="doc-p"><strong>'+n+'.</strong> '+s+'</p>';
+  const date=getThaiDateParts(req.created_at), fullDateText=toThaiDigits(date.day)+' เดือน '+date.month+' พ.ศ. '+toThaiDigits(date.year);
+  const yearShort=toThaiDigits(String(req.year_be||date.year||'').slice(-2));
+  const no=toThaiDigits(String(req.id||'').padStart(4,'0'))+'/'+toThaiDigits(req.year_be||date.year||'');
+  const vName=v.name||'กองทุนหมู่บ้านแม่ยางตาล หมู่ที่ 5';
+  const vShort=vName.replace(/^กองทุนหมู่บ้าน/,'').replace(/^กองทุน/,'').trim()||'แม่ยางตาล หมู่ที่ ๕';
+  const vVillage=vShort.replace(/\s*หมู่(?:ที่)?\s*[0-9๐-๙]+$/,'').trim()||'แม่ยางตาล';
+  const vSub=v.subdistrict||'ตำบลแม่ยางตาล';
+  const vDist=v.district||'อำเภอร้องกวาง';
+  const vProv=v.province||'จังหวัดแพร่';
+  const page=(code,title,body,opts={})=>'<section class="page-container ktb-page">'+(code?'<div class="ktb-form-code">แบบ '+code+'</div>':'')+getKtbLogoSvg(40)+(title?'<div class="ktb-title">'+title+'</div>':'')+body+(opts.marginal?'<div class="marginal-sign">'+opts.marginal+'</div>':'')+'</section>';
+  const signBlock=(label,person,extra='')=>'<div style="text-align:center;line-height:1.55;font-size:12pt">ลงชื่อ'+blank('150px')+esc(label)+'<br>('+fill(person,'140px')+')'+(extra?'<br>'+extra:'')+'</div>';
+  const sig2=(rows)=>'<table class="sig-table"><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td style="width:50%">'+signBlock(x[0],x[1],x[2]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+
+  const isLump=plan&&plan.payment_mode==='lump_sum';
+  const isInst=plan&&plan.payment_mode!=='lump_sum';
+  const dueParts=plan&&plan.first_due_date?getThaiDateParts(plan.first_due_date):null;
+  const lastIns=ins.length?ins[ins.length-1]:null;
+  const lastDueParts=lastIns&&lastIns.due_date?getThaiDateParts(lastIns.due_date):null;
+  const instAmount=ins.length?money(ins[0].amount_due):'';
+
+  const ktb04Header='<table class="ktb-header-table"><tr><td>เลขที่ '+fill(no,'90px')+'</td><td style="text-align:right">ทำที่ '+fill(vName,'150px')+'</td></tr><tr><td colspan="2" style="text-align:right">วันที่ '+fill(toThaiDigits(date.day),'28px')+' เดือน '+fill(date.month,'75px')+' พ.ศ. '+fill(toThaiDigits(date.year),'45px')+'</td></tr></table>';
+  const ktb04p1=ktb04Header+
+    '<p class="doc-p">สัญญานี้ทำขึ้นระหว่างกองทุน '+fill(vVillage,'130px')+' ตั้งอยู่เลขที่ '+blank('40px')+' หมู่ที่ '+fill(toThaiDigits('5'),'28px')+' '+fill(vSub,'85px')+' '+esc(vDist)+' '+esc(vProv)+' โดย นาย/นาง/นางสาว '+fill(president,'170px')+' ตำแหน่ง ประธานกองทุน และนาย/นาง/นางสาว '+fill(committees[0],'170px')+' ตำแหน่ง '+fill(committees[0]?'กรรมการ':'','90px')+' ผู้มีอำนาจกระทำการแทนกองทุน ซึ่งต่อไปนี้ในสัญญาจะเรียกว่า “ผู้ให้กู้” ฝ่ายหนึ่งกับ นาย/นาง/นางสาว '+fill(req.fullname,'170px')+' อยู่บ้านเลขที่ '+fill(req.address,'160px')+' '+esc(vSub)+' '+esc(vDist)+' '+esc(vProv)+' บัตรประจำตัวประชาชนเลขที่ '+fill(req.national_id,'135px')+' อายุ '+blank('32px')+' ปี ซึ่งต่อไปนี้จะเรียกว่า “ผู้กู้” ฝ่ายหนึ่ง โดยทั้งสองฝ่ายได้ตกลงกันดังต่อไปนี้ คือ</p>'+
+    clause('๑','ผู้กู้ตกลงกู้เงินจากผู้ให้กู้ และผู้ให้กู้ตกลงให้ผู้กู้ กู้เงินได้ตามมติที่ประชุมวิสามัญครั้งที่ '+blank('30px')+'/๒๕'+fill(yearShort,'28px')+' ลงวันที่ '+fill(fullDateText,'130px')+' เป็นจำนวนเงิน '+fill(money(d.amount_num),'90px')+' บาท ('+fill(d.amount_text,'180px')+') โดยผู้กู้ได้รับเงินจำนวนดังกล่าวจากผู้ให้กู้ถูกต้องครบถ้วนแล้วด้วยการโอนเงินเข้าบัญชีเงินออมทรัพย์ของผู้กู้ ชื่อบัญชี '+fill(req.fullname,'150px')+' เลขที่บัญชี '+blank('130px')+' ซึ่งผู้กู้ได้กู้ยืมเงินเพื่อนำไปใช้จ่ายหรือดำเนินการเกี่ยวกับ '+fill(req.purpose,'180px')+' รายละเอียดปรากฏตามคำขอกู้ยืมเงินตามเอกสารแนบ (กทบ.๐๑) ซึ่งให้ถือเป็นส่วนหนึ่งของสัญญากู้ฉบับนี้')+
+    clause('๒','ผู้กู้ตกลงให้ดอกเบี้ยเงินกู้แก่ผู้ให้กู้ในอัตราร้อยละ '+fill(toThaiDigits(req.interest_rate||'6'),'40px')+' บาทต่อปี ของเงินต้นดังกล่าวในข้อ ๑')+
+    clause('๓','ผู้กู้สัญญาว่าจะใช้เงินต้นพร้อมดอกเบี้ยดังกล่าวในข้อ ๑ และ ๒ คืนให้แก่ผู้ให้กู้ ดังนี้<br>'+(isLump?'☑':'☐')+' ผู้กู้จะชำระงวดเดียวให้เสร็จสิ้นภายในวันที่ '+fill(isLump&&dueParts?toThaiDigits(dueParts.day):'','28px')+' เดือน '+fill(isLump&&dueParts?dueParts.month:'','70px')+' พ.ศ. '+fill(isLump&&dueParts?toThaiDigits(dueParts.year):'','42px')+'<br>'+(isInst?'☑':'☐')+' ผู้กู้จะชำระเป็นรายงวด จำนวน '+fill(isInst?toThaiDigits(plan.installment_count||ins.length):'','35px')+' งวด ชำระงวดละ '+fill(isInst?instAmount:'','90px')+' บาท ภายในวันที่ '+fill(isInst&&dueParts?toThaiDigits(dueParts.day):'','28px')+' ของทุกเดือนจนครบถ้วนทั้งหมด โดยจะเริ่มชำระงวดแรกในวันที่ '+fill(isInst&&dueParts?toThaiDigits(dueParts.day):'','28px')+' เดือน '+fill(isInst&&dueParts?dueParts.month:'','65px')+' พ.ศ. '+fill(isInst&&dueParts?toThaiDigits(dueParts.year):'','40px')+' และจะชำระให้เสร็จสิ้นภายในวันที่ '+fill(isInst&&lastDueParts?toThaiDigits(lastDueParts.day):'','28px')+' เดือน '+fill(isInst&&lastDueParts?lastDueParts.month:'','65px')+' พ.ศ. '+fill(isInst&&lastDueParts?toThaiDigits(lastDueParts.year):'','40px')+'<br>หากผู้กู้ไม่ชำระเงินคืนงวดหนึ่งงวดใดถือว่าผู้กู้ผิดนัดทั้งหมด')+
+    clause('๔','หากผู้กู้ไม่ปฏิบัติตามสัญญานี้แม้เพียงข้อใดข้อหนึ่ง ให้ถือว่าผู้กู้ผิดสัญญาและยินยอมชำระเงินกู้ตามสัญญาพร้อมทั้งดอกเบี้ยตามข้อ ๒ และเบี้ยปรับในอัตราร้อยละ '+blank('40px')+' บาทต่อวัน/เดือน/ปี ตามระเบียบข้อบังคับของผู้ให้กู้ คืนแก่ผู้ให้กู้ทันทีโดยมิพักต้องบอกกล่าวอีก และผู้กู้ยินยอมชดใช้ค่าเสียหายทั้งปวงที่ผู้ให้กู้ต้องเสียไปในการฟ้องร้องบังคับคดีเพื่อให้ผู้กู้ชำระหนี้คืนแก่ผู้ให้กู้ตามสัญญานี้');
+
+  const g0=gs[0]||{}, g1=gs[1]||{};
+  const ktb04p2=
+    clause('๕','การกู้ยืมเงินตามสัญญานี้ ผู้กู้ได้จัดให้มีหลักประกันการชำระหนี้และการปฏิบัติตามสัญญาให้แก่ผู้ให้กู้ดังต่อไปนี้<br>บุคคลค้ำประกัน คือ นาย/นาง/นางสาว '+fill(g0.fullname,'170px')+' อายุ '+blank('32px')+' ปี บ้านเลขที่ '+fill(g0.address,'130px')+'<br>และนาย/นาง/นางสาว '+fill(g1.fullname,'170px')+' อายุ '+blank('32px')+' ปี บ้านเลขที่ '+fill(g1.address,'130px')+'<br>เข้าผูกพันตนเป็นผู้ค้ำประกันการชำระหนี้ครั้งนี้ ตามสัญญาค้ำประกันเลขที่ '+fill(no,'80px')+' ลงวันที่ '+fill(toThaiDigits(date.day),'28px')+' เดือน '+fill(date.month,'75px')+' พ.ศ. '+fill(toThaiDigits(date.year),'45px'))+
+    clause('๖','ระหว่างสัญญานี้มีผลบังคับ ผู้กู้ยินยอมให้ผู้ให้กู้ หรือตัวแทนผู้ให้กู้ตรวจสอบกิจการ โครงการและเอกสารอื่นตามวัตถุประสงค์การกู้ยืมเงินตามสัญญากู้นั้นได้')+
+    clause('๗','ที่อยู่ปรากฏในสัญญานี้ถือเป็นภูมิลำเนาของผู้กู้ บรรดาหนังสือติดตามทวงถาม บอกกล่าว หรือหนังสืออื่นใดที่จะส่งให้แก่ผู้กู้ ให้ส่งทางไปรษณีย์ลงทะเบียนตอบรับ ในกรณีที่ผู้กู้ย้ายไปจากถิ่นที่อยู่โดยมิได้แจ้งให้ผู้ให้กู้ หรือไม่พบผู้รับหรือเนื่องจากส่งไม่ได้ไม่พบสถานที่ ที่ระบุไว้ข้างต้นก็ดี ให้ถือว่าผู้กู้ ได้ทราบหนังสือติดตามทวงถาม บอกกล่าวหรือหนังสืออื่นใดของผู้ให้กู้โดยชอบแล้ว')+
+    '<p class="doc-p">สัญญากู้ยืมเงินนี้จัดทำขึ้น '+fill(toThaiDigits('2'),'35px')+' ฉบับ มีข้อความถูกต้องตรงกัน คู่สัญญาทั้งสองฝ่ายได้อ่านและเข้าใจข้อความตามสัญญาฉบับนี้ถูกต้องตรงกันแล้วจึงลงลายมือชื่อไว้เป็นหลักฐานต่อหน้าพยาน</p>'+
+    '<div style="margin-top:18px">'+signBlock('ผู้กู้',req.fullname)+'</div>'+
+    sig2([[['ผู้ให้กู้',president,'ตำแหน่ง ประธานกองทุน'],['ผู้ให้กู้',committees[0],'ตำแหน่ง '+fill(committees[0]?'กรรมการ':'','90px')]],[['พยาน/ผู้เขียน/ผู้พิมพ์',''],['พยาน',committees[1]] ]]);
+
+  const contract=page('กทบ.๐๔','สัญญากู้ยืมเงิน',ktb04p1,{marginal:'ลงชื่อ ...................................... (ผู้กู้) &nbsp;&nbsp; ลงชื่อ ...................................... (ผู้ให้กู้)'})+page('','&nbsp;',ktb04p2);
+
+  const ktb05Header='<table class="ktb-header-table"><tr><td>เลขที่ '+fill(no,'90px')+'</td><td style="text-align:right">ทำที่ '+fill(vName,'160px')+'</td></tr><tr><td colspan="2" style="text-align:right">วันที่ '+fill(toThaiDigits(date.day),'28px')+' เดือน '+fill(date.month,'75px')+' พ.ศ. '+fill(toThaiDigits(date.year),'45px')+'</td></tr></table>';
+  const ktb05Body=ktb05Header+
+    '<p class="doc-p">สัญญานี้ทำขึ้นระหว่าง นาย/นาง/นางสาว '+fill(g0.fullname,'170px')+' อายุ '+blank('30px')+' ปี เลขประจำตัวประชาชน '+fill(g0.national_id,'125px')+' อยู่บ้านเลขที่ '+fill(g0.address,'140px')+' '+esc(vDist)+' '+esc(vProv)+' เบอร์โทรศัพท์ '+fill(g0.phone,'95px')+' และนาย/นาง/นางสาว '+fill(g1.fullname,'170px')+' อายุ '+blank('30px')+' ปี เลขประจำตัวประชาชน '+fill(g1.national_id,'125px')+' อยู่บ้านเลขที่ '+fill(g1.address,'140px')+' '+esc(vDist)+' '+esc(vProv)+' เบอร์โทรศัพท์ '+fill(g1.phone,'95px')+' ซึ่งต่อไปนี้ในสัญญานี้จะเรียกว่า “ผู้ค้ำประกัน” กับกองทุน '+fill(vVillage,'130px')+' ตั้งอยู่เลขที่ '+blank('35px')+' หมู่ที่ '+fill(toThaiDigits('5'),'28px')+' '+esc(vSub)+' '+esc(vDist)+' '+esc(vProv)+' โดยนาย/นาง/นางสาว '+fill(president,'165px')+' ตำแหน่ง ประธานกองทุนหมู่บ้าน และนาย/นาง/นางสาว '+fill(committees[0],'165px')+' ตำแหน่ง '+fill(committees[0]?'กรรมการ':'','85px')+' เป็นผู้มีอำนาจกระทำการแทน ซึ่งต่อไปนี้ในสัญญานี้จะเรียกว่า “ผู้ให้กู้” โดยทั้งสองฝ่ายตกลงกันดังนี้</p>'+
+    clause('๑','ตามที่นาย/นาง/นางสาว '+fill(req.fullname,'170px')+' ผู้กู้ ได้กู้ยืมเงินจากผู้ให้กู้ไปเป็นจำนวนเงิน '+fill(money(d.amount_num),'85px')+' บาท ('+fill(d.amount_text,'170px')+') ตามสัญญากู้ยืมเงินเลขที่ '+fill(no,'80px')+' ลงวันที่ '+fill(toThaiDigits(date.day),'28px')+' เดือน '+fill(date.month,'70px')+' พ.ศ. '+fill(toThaiDigits(date.year),'42px')+' ผู้ค้ำประกันยอมเข้าผูกพันตนค้ำประกันการชำระหนี้เงินกู้ดังกล่าวหากนาย/นาง/นางสาว '+fill(req.fullname,'160px')+' ผู้กู้ผิดสัญญาไม่ยอมชำระเงินตามสัญญาดังกล่าวให้แก่ผู้ให้กู้ ไม่ว่าด้วยเหตุใดๆ หรือผู้กู้ตกเป็นบุคคลล้มละลายหรือถึงแก่ความตาย หรือกลายเป็นคนไร้ความสามารถ หรือไปจากถิ่นที่อยู่ หรือหาตัวไม่พบหรือย้ายภูมิลำเนาโดยมิได้แจ้งให้ผู้ให้กู้ทราบ ผู้ค้ำประกันยอมรับชำระหนี้เงินกู้ดังกล่าวพร้อมดอกเบี้ย เบี้ยปรับและค่าเสียหาย เต็มตามข้อตกลงในสัญญากู้ยืมเงิน ตลอดจนค่าภาระติดพันอันเป็นอุปกรณ์แห่งหนี้ให้แก่ผู้ให้กู้จนครบถ้วน')+
+    clause('๒','ที่อยู่ปรากฏในสัญญานี้ถือเป็นภูมิลำเนาของผู้ค้ำประกัน บรรดาหนังสือติดตามทวงถาม บอกกล่าวหรือหนังสืออื่นใดที่จะส่งให้แก่ผู้ค้ำประกัน ให้ส่งทางไปรษณีย์ลงทะเบียนตอบรับ ในกรณีที่ผู้ค้ำประกันย้ายไปจากถิ่นที่อยู่โดยมิได้แจ้งให้ผู้ให้กู้ทราบ หรือไม่พบผู้รับหรือเนื่องจากส่งไม่ได้ไม่พบสถานที่ ที่ระบุไว้ข้างต้นก็ดี ให้ถือว่าผู้ค้ำประกัน ได้ทราบหนังสือติดตามทวงถาม บอกกล่าวหรือหนังสืออื่นใดของผู้ให้กู้โดยชอบแล้ว')+
+    '<p class="doc-p">สัญญาค้ำประกันนี้จัดทำขึ้น '+fill(toThaiDigits('2'),'35px')+' ฉบับ มีข้อความถูกต้องตรงกัน คู่สัญญาทั้งสองฝ่ายได้อ่านและเข้าใจข้อความตามสัญญาฉบับนี้ถูกต้องตรงกันแล้ว จึงลงลายมือชื่อไว้เป็นหลักฐานต่อหน้าพยาน</p>'+
+    sig2([[['ผู้ค้ำประกัน',g0.fullname],['ผู้ค้ำประกัน',g1.fullname]],[['ผู้ให้กู้',president,'ตำแหน่ง ประธานกองทุนหมู่บ้าน'],['ผู้ให้กู้',committees[0],'ตำแหน่ง '+fill(committees[0]?'กรรมการ':'','85px')]],[['พยาน/ผู้เขียน/ผู้พิมพ์',''],['พยาน',committees[1]]]]);
+  const guarantor=page('กทบ.๐๕','สัญญาค้ำประกันการกู้ยืมเงิน',ktb05Body,{marginal:'ลงชื่อ ...................................... (ผู้ค้ำประกัน) &nbsp;&nbsp; ลงชื่อ ...................................... (ผู้ค้ำประกัน)'});
+
+  const ktb03Body=
+    '<p style="text-align:right;font-size:13pt;margin-bottom:10px">วันที่ '+fill(fullDateText,'150px')+'</p>'+
+    '<p class="doc-p">ข้าพเจ้า '+fill(req.spouse_name,'210px')+' อายุ '+blank('40px')+' ปี อยู่บ้านเลขที่ '+fill(req.address,'180px')+' '+esc(vSub)+' '+esc(vDist)+' '+esc(vProv)+'</p>'+
+    '<p class="doc-p">ข้าพเจ้าขอรับรองว่า คู่สมรสของข้าพเจ้า คือ '+fill(req.fullname,'200px')+' ซึ่งเป็นสมาชิกของกองทุนหมู่บ้าน '+fill(vShort,'150px')+' ได้จดทะเบียนสมรส ณ ที่ว่าการอำเภอ '+fill(vDist.replace('อำเภอ',''),'110px')+' จังหวัด '+fill(vProv.replace('จังหวัด',''),'95px')+' วันที่ '+blank('110px')+'</p>'+
+    '<p class="doc-p">ข้าพเจ้าขอรับรองว่า เงินกู้ของคู่สมรสของข้าพเจ้าซึ่งได้ทำนิติกรรมสัญญาเงินกู้ไว้กับกองทุนหมู่บ้าน '+fill(vShort,'150px')+' เป็นหนี้ที่เกิดขึ้นเพื่อประโยชน์ร่วมกัน</p>'+
+    '<p class="doc-p">ข้าพเจ้ายินยอมให้คู่สมรสของข้าพเจ้ากู้เงินจากกองทุนหมู่บ้านฯ ทำหนังสือค้ำประกันการชำระหนี้ของสมาชิกอื่น ทำหนังสือรับรองรับผิดอย่างลูกหนี้ร่วมกันสมาชิกอื่น และทำนิติกรรมอื่นใดต่อกองทุนหมู่บ้านได้ ข้าพเจ้ายินยอมรับผิดร่วมกับคู่สมรสของข้าพเจ้าทุกประการ ไปจนกว่าข้าพเจ้าจะมีหนังสือบอกเลิกคำรับรองและยินยอมของคู่สมรส ยื่นต่อคณะกรรมการกองทุนหมู่บ้าน '+fill(vShort,'150px')+' และคณะกรรมการกองทุนหมู่บ้านฯ ลงมติให้ยกเลิกคำรับรองได้</p>'+
+    '<div style="display:grid;gap:22px;margin-top:34px;page-break-inside:avoid">'+
+      signBlock('ผู้ให้คำรับรองและยินยอม',req.spouse_name)+
+      signBlock('พยานและผู้รับรองหรือลายมือพิมพ์นิ้วหัวแม่มือข้างขวา','')+
+      signBlock('พยานและผู้รับรองหรือลายมือพิมพ์นิ้วหัวแม่มือข้างขวา','')+
+    '</div>';
+  const spouse=page('กทบ.๐๓','คำรับรองและยินยอมของคู่สมรส',ktb03Body);
+
   const table='<table class="doc-table"><thead><tr><th>ลำดับ</th><th>รายการ</th><th>จำนวน</th><th>ราคา/หน่วย</th><th>รวม (บาท)</th></tr></thead><tbody>'+items.map((x,i)=>'<tr><td style="text-align:center">'+toThaiDigits(i+1)+'</td><td>'+esc(x.item_name_snapshot)+'</td><td>'+esc(x.quantity)+' '+esc(x.unit_snapshot)+'</td><td>'+money(x.unit_price_snapshot)+'</td><td>'+money(x.line_total)+'</td></tr>').join('')+'<tr><td colspan="4" style="text-align:right">รวมเป็นเงิน</td><td>'+money(d.amount_num)+'</td></tr></tbody></table>';
   const borrower=fill(req.fullname)+' เลขประจำตัวประชาชน '+fill(req.national_id)+' อยู่บ้านเลขที่ '+fill(req.address)+' โทรศัพท์ '+fill(req.phone);
-  const contract1='<p class="doc-p">สัญญานี้ทำขึ้นระหว่าง '+esc(v.name||'กองทุนหมู่บ้าน')+' โดย '+fill(president)+' ตำแหน่งประธานกองทุน ซึ่งต่อไปเรียกว่า “ผู้ให้กู้” กับ '+borrower+' ซึ่งต่อไปเรียกว่า “ผู้กู้” ทั้งสองฝ่ายตกลงกันดังต่อไปนี้</p>'+
-    clause('๑','ผู้กู้กู้เงินเพื่อจัดซื้อปัจจัยการผลิต เป็นจำนวน '+fill(money(d.amount_num)+' บาท')+' ('+fill(d.amount_text)+') ตามรายการแนบท้ายสัญญา')+
-    clause('๒','ผู้กู้ชำระดอกเบี้ยร้อยละ '+fill('๖ (หก) ต่อปี')+' รวมเงินต้นและดอกเบี้ย '+fill(money(d.total_payable_num)+' บาท')+' ('+fill(d.total_payable_text)+')')+
-    clause('๓','ผู้กู้จะใช้เงินกู้หรือปัจจัยการผลิตตามวัตถุประสงค์ของโครงการ และยินยอมให้คณะกรรมการตรวจสอบได้')+
-    clause('๔','กำหนดชำระ '+fill(plan&&plan.payment_mode==='lump_sum'?'ครั้งเดียว':'แบ่งชำระ '+(plan&&plan.installment_count||ins.length||12)+' งวด')+' เริ่มวันที่ '+fill(plan&&plan.first_due_date)+' ตามตารางแนบท้าย')+'<p><strong>รายการปัจจัยการผลิตตามสัญญา</strong></p>'+table;
-  const ir=ins.slice(0,12).map(x=>'<tr><td>'+toThaiDigits(x.installment_no)+'</td><td>'+esc(x.due_date)+'</td><td>'+money(x.principal_due)+'</td><td>'+money(x.interest_due)+'</td><td>'+money(x.amount_due)+'</td></tr>').join('');
-  const contract2=clause('๕','ผู้กู้จัดให้มีผู้ค้ำประกันตามสัญญาค้ำประกัน แบบ กทบ.๐๕ ซึ่งเป็นส่วนหนึ่งของสัญญานี้')+
-    clause('๖','หากผิดนัดชำระ ผู้ให้กู้มีสิทธิทวงถามและดำเนินการตามระเบียบและกฎหมายที่เกี่ยวข้อง')+
-    clause('๗','ผู้กู้ยินยอมให้ผู้ให้กู้ติดต่อทวงถามตามที่อยู่ที่แจ้ง และจะแจ้งเมื่อมีการเปลี่ยนแปลง')+
-    '<p class="doc-p">สัญญานี้จัดทำสองฉบับ มีข้อความถูกต้องตรงกัน คู่สัญญาได้อ่านและเข้าใจแล้ว จึงลงลายมือชื่อต่อหน้าพยาน</p>'+
-    '<p><strong>ตารางกำหนดชำระหนี้</strong></p><table class="doc-table"><thead><tr><th>งวด</th><th>วันครบกำหนด</th><th>เงินต้น</th><th>ดอกเบี้ย</th><th>รวม</th></tr></thead><tbody>'+ir+'</tbody></table>'+
-    sig([[['ผู้กู้',req.fullname],['ผู้ให้กู้ / ประธานกองทุน',president]],[['กรรมการผู้ให้กู้',committees[0]],['กรรมการ / พยาน',committees[1]]],[['พยาน',''],['ผู้เขียน/ผู้พิมพ์','']]]);
-  const contract=page('กทบ.๐๔','สัญญากู้ยืมเงิน',contract1)+page('กทบ.๐๔','สัญญากู้ยืมเงิน (ต่อ)',contract2);
-  const guarantorPeople=[0,1].map(i=>{const g=gs[i]||{};return '<p class="doc-p">ผู้ค้ำประกันคนที่ '+toThaiDigits(i+1)+' '+fill(g.fullname)+' เลขประจำตัวประชาชน '+fill(g.national_id)+' อยู่บ้านเลขที่ '+fill(g.address)+' โทรศัพท์ '+fill(g.phone)+'</p>';}).join('');
-  const guarantor=page('กทบ.๐๕','สัญญาค้ำประกันการกู้ยืมเงิน','<p class="doc-p">ทำที่ '+esc(v.name||'กองทุนหมู่บ้าน')+' ผู้ค้ำประกันมีรายนามดังนี้: '+guarantorPeople+' ค้ำประกันให้ '+fill(req.fullname)+' ตามสัญญาเลขที่ '+fill(no)+' วงเงิน '+fill(money(d.amount_num)+' บาท')+' ('+fill(d.amount_text)+')</p>'+clause('๑','ผู้ค้ำประกันยินยอมค้ำประกันการชำระหนี้ตามสัญญากู้ดังกล่าว ภายในขอบเขตและเงื่อนไขตามกฎหมาย')+clause('๒','ผู้ค้ำประกันรับทราบสิทธิและหน้าที่ อ่านเข้าใจข้อความโดยตลอด และลงลายมือชื่อต่อหน้าพยาน')+'<p class="doc-p">สัญญานี้จัดทำสองฉบับ มีข้อความถูกต้องตรงกัน</p>'+sig([[['ผู้ค้ำประกันคนที่ ๑',gs[0]&&gs[0].fullname],['ผู้ค้ำประกันคนที่ ๒',gs[1]&&gs[1].fullname]],[['ผู้ให้กู้ / ประธาน',president],['กรรมการผู้ให้กู้',committees[0]]],[['พยาน',committees[1]],['พยาน','']]]));
-  const spouse=page('กทบ.๐๓','คำรับรองและยินยอมของคู่สมรส','<p class="doc-p">ข้าพเจ้า '+fill(req.spouse_name)+' อยู่บ้านเลขที่ '+fill(req.address)+' เป็นคู่สมรสของ '+fill(req.fullname)+' สมาชิกกองทุนหมู่บ้าน '+esc(v.name||'')+'</p><p class="doc-p">ข้าพเจ้ารับรองว่าได้รับทราบและยินยอมให้คู่สมรสกู้ยืมเงินจำนวน '+fill(money(d.amount_num)+' บาท')+' ('+fill(d.amount_text)+') ตามสัญญากู้ยืมเงิน แบบ กทบ.๐๔ และยินยอมให้ใช้เงินหรือปัจจัยการผลิตตามวัตถุประสงค์โครงการ</p><p class="doc-p">ได้อ่านและเข้าใจข้อความแล้ว จึงลงลายมือชื่อไว้ต่อหน้าพยาน</p><p style="text-align:right">วันที่ '+fill(dateText)+'</p>'+sig([[['ผู้ให้คำรับรองและยินยอม',req.spouse_name]],[['พยานและผู้รับรอง','']],[['พยานและผู้รับรอง','']]]));
-  const proposal=page('กทบ.๐๑/๐๒','แบบคำขอกู้ยืมเงินและปัจจัยการผลิต','<p class="doc-p">ข้าพเจ้า '+borrower+' มีความประสงค์ขอกู้ยืมเงิน ประจำปี '+toThaiDigits(req.year_be||'')+' วงเงิน '+fill(money(d.amount_num)+' บาท')+' ('+fill(d.amount_text)+') เพื่อ '+fill(req.purpose||'ประกอบอาชีพเกษตรกรรม')+'</p>'+table+'<p class="doc-p">ข้าพเจ้ารับรองว่าข้อมูลเป็นความจริง และยินยอมปฏิบัติตามระเบียบกองทุน</p>'+sig([[['ผู้ยื่นคำขอ',req.fullname],['คู่สมรส (ถ้ามี)',req.spouse_name]],[['กรรมการผู้ตรวจสอบ',committees[0]],['ประธานกองทุน',president]]]));
+  const proposal=page('กทบ.๐๑/๐๒','แบบคำขอกู้ยืมเงินและปัจจัยการผลิต','<table class="ktb-header-table"><tr><td>เลขที่ '+fill(no,'90px')+'</td><td style="text-align:right">ทำที่ '+esc(vName)+'</td></tr><tr><td colspan="2" style="text-align:right">วันที่ '+fill(fullDateText)+'</td></tr></table><p class="doc-p">ข้าพเจ้า '+borrower+' มีความประสงค์ขอกู้ยืมเงิน ประจำปี '+toThaiDigits(req.year_be||'')+' วงเงิน '+fill(money(d.amount_num)+' บาท')+' ('+fill(d.amount_text)+') เพื่อ '+fill(req.purpose||'ประกอบอาชีพเกษตรกรรม')+'</p>'+table+'<p class="doc-p">ข้าพเจ้ารับรองว่าข้อมูลเป็นความจริง และยินยอมปฏิบัติตามระเบียบกองทุน</p>'+sig2([[['ผู้ยื่นคำขอ',req.fullname],['คู่สมรส (ถ้ามี)',req.spouse_name]],[['กรรมการผู้ตรวจสอบ',committees[0]],['ประธานกองทุน',president]]]));
+
   if(type==='contract')return '<div class="print-doc">'+contract+'</div>';
   if(type==='guarantor')return '<div class="print-doc">'+guarantor+'</div>';
   if(type==='spouse')return '<div class="print-doc">'+spouse+'</div>';
