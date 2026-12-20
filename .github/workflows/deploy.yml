@@ -31,4 +31,6 @@ jobs:
             **/Dockerfile
             **/.dockerignore
             **/i.catalog_item_id
+            **/uploads/**
+            **/storage/**
             **/config/runtime.php

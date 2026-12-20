@@ -26,12 +26,12 @@ $adminStmt->execute();
 $adminId = $adminStmt->fetchColumn();
 if (!$adminId) {
     $pdo->prepare("INSERT INTO members (username, password, fullname, national_id, phone, role, marital_status, spouse_name, address, is_active)
-        VALUES ('admin', ?, 'นายสมเกียรติ ยางตาล (ประธานกองทุน)', '1549900000001', '0819998888', 'president', 'married', 'นางวันดี ยางตาล', '100 หมู่ 5 ต.แม่ยางตาล อ.ร้องกวาง จ.แพร่', 1)")
+        VALUES ('admin', ?, 'นายสมเกียรติ ยางตาล', '1549900000001', '0819998888', 'president', 'married', 'นางวันดี ยางตาล', '100 หมู่ 5 ต.แม่ยางตาล อ.ร้องกวาง จ.แพร่', 1)")
         ->execute([$passHash]);
     $adminId = (int)$pdo->lastInsertId();
 } else {
     $adminId = (int)$adminId;
-    $pdo->prepare("UPDATE members SET role = 'president', fullname = 'นายสมเกียรติ ยางตาล (ประธานกองทุน)', is_active = 1 WHERE id = ?")
+    $pdo->prepare("UPDATE members SET role = 'president', fullname = 'นายสมเกียรติ ยางตาล', is_active = 1 WHERE id = ?")
         ->execute([$adminId]);
 }
 echo "Admin ID: $adminId\n";

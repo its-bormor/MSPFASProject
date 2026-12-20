@@ -10,4 +10,4 @@ $stmt=$pdo->prepare('SELECT id FROM members WHERE username=? LIMIT 1');
 $stmt->execute([$username]);
 $id=$stmt->fetchColumn();
 if($id){$pdo->prepare('UPDATE members SET password=?,role=?,is_active=1 WHERE id=?')->execute([$hash,'president',$id]);echo "Admin account updated.\n";}
-else{$pdo->prepare('INSERT INTO members (username,password,fullname,phone,role,marital_status,address) VALUES (?,?,?,?,?,?,?)')->execute([$username,$hash,'ผู้ดูแลระบบ','0000000000','president','single','บ้านแม่ยางตาล']);echo "Admin account created.\n";}
+else{$pdo->prepare('INSERT INTO members (username,password,fullname,phone,role,marital_status,address) VALUES (?,?,?,?,?,?,?)')->execute([$username,$hash,'นายสมเกียรติ ยางตาล','0000000000','president','single','บ้านแม่ยางตาล']);echo "Admin account created.\n";}

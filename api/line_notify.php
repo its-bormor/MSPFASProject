@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
 
-$user = require_role(['committee']);
+$user = require_role(['committee', 'president']);
 $action = $_GET['action'] ?? 'list';
 
 try {

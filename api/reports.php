@@ -387,8 +387,25 @@ try {
         }
 
         // Officers (President and Committee members)
-        $presStmt = $pdo->query("SELECT fullname FROM members WHERE role = 'president' AND is_active = 1 LIMIT 1");
-        $presidentName = $presStmt->fetchColumn() ?: 'นายประธาน กองทุนหมู่บ้าน';
+        $cleanOfficerName = static function (?string $name): string {
+            $name = trim((string)$name);
+            if ($name === '' || $name === 'ผู้ดูแลระบบ') {
+                return '';
+            }
+            $name = trim((string)preg_replace('/\s*\((?:ประธาน(?:กองทุน)?|ผู้ดูแลระบบ)\)\s*$/u', '', $name));
+            return $name === 'ผู้ดูแลระบบ' ? '' : $name;
+        };
+
+        $presidentName = '';
+        if (!empty($req['president_by'])) {
+            $presByStmt = $pdo->prepare('SELECT fullname FROM members WHERE id = ? LIMIT 1');
+            $presByStmt->execute([(int)$req['president_by']]);
+            $presidentName = $cleanOfficerName((string)$presByStmt->fetchColumn());
+        }
+        if ($presidentName === '') {
+            $presStmt = $pdo->query("SELECT fullname FROM members WHERE role = 'president' AND is_active = 1 AND fullname <> 'ผู้ดูแลระบบ' ORDER BY id ASC LIMIT 1");
+            $presidentName = $cleanOfficerName((string)$presStmt->fetchColumn());
+        }
 
         $commStmt = $pdo->query("SELECT fullname FROM members WHERE role = 'committee' AND is_active = 1 LIMIT 3");
         $committeeNames = $commStmt->fetchAll(PDO::FETCH_COLUMN) ?: [];

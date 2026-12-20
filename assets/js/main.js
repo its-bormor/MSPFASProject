@@ -15,9 +15,9 @@ function showNotice(title,type='success',detail=''){const old=document.getElemen
 function toast(msg,type='success'){showNotice(msg,type)}
 function openModal(title,body,foot=''){const b=$('#modal-backdrop');if(!b)return;b.innerHTML=`<div class="modal" role="dialog"><div class="modal-head"><div class="modal-title">${title}</div><button class="modal-close" onclick="closeModal()">&times;</button></div><div class="modal-body">${body}</div>${foot?`<div class="modal-foot">${foot}</div>`:''}</div>`;b.classList.add('open')}
 function closeModal(){$('#modal-backdrop')?.classList.remove('open')}
-function nav(view){if(view==='station'&&state.user?.role!=='committee'){state.stationMember=null;state.stationContext=false;view='dashboard'}if(view==='procurement'&&!['committee','president'].includes(state.user?.role)){view='dashboard'}if(view==='my_deliveries'&&state.user?.role!=='member'&&!state.stationContext){view='dashboard'}state.view=view;toggleSidebar(false);document.querySelectorAll('.nav-link').forEach(x=>x.classList.toggle('active',x.dataset.view===view));const title=$('#page-title');if(title)title.textContent=titleFor(view);const c=$('#content');if(!c)return;renderView(view,c)}
+function nav(view){if(view==='station'&&state.user?.role!=='committee'){state.stationMember=null;state.stationContext=false;view='dashboard'}if(view==='procurement'&&!['committee','president'].includes(state.user?.role)){view='dashboard'}if(view==='line'&&!['committee','president'].includes(state.user?.role)){view='dashboard'}if(view==='my_deliveries'&&state.user?.role!=='member'&&!state.stationContext){view='dashboard'}state.view=view;toggleSidebar(false);document.querySelectorAll('.nav-link').forEach(x=>x.classList.toggle('active',x.dataset.view===view));const title=$('#page-title');if(title)title.textContent=titleFor(view);const c=$('#content');if(!c)return;renderView(view,c)}
 function titleFor(v){return({dashboard:'ภาพรวมระบบ',station:'บริการสมาชิก',members:'ข้อมูลสมาชิก',catalog:'รายการโครงการ',procurement:'รอบจัดซื้อและรับสินค้า',requests:'คำขอของสมาชิก',payments:'การชำระคืน',ledger:'บัญชีรายรับ–รายจ่าย',reports:'รายงานประจำปีงบประมาณ',line:'ประกาศแจ้งเตือน LINE',approvals:'พิจารณาคำขอ',risk:'จัดการสถานะพิเศษ',my_requests:'คำขอของฉัน',my_payments:'การชำระคืนของฉัน',my_deliveries:'การรับสินค้า',new_request:'ยื่นคำขอ',profile:'ข้อมูลของฉัน'})[v]||'ระบบบริหารจัดการโครงการ'}
-function renderShell(){const u=state.user,r=u.role;let menu='';if(r==='member')menu=`<div class="nav-section">สมาชิก</div><button class="nav-link" data-view="dashboard">${icon('grid-1x2')}ภาพรวม</button><button class="nav-link" data-view="new_request">${icon('basket2')}เลือกปัจจัยการผลิต</button><button class="nav-link" data-view="my_requests">${icon('file-earmark-text')}คำขอและสัญญา</button><button class="nav-link" data-view="my_payments">${icon('cash-stack')}การชำระคืน</button><button class="nav-link" data-view="my_deliveries">${icon('box-seam')}การรับสินค้า</button><button class="nav-link" data-view="profile">${icon('person')}ข้อมูลของฉัน</button>`;else if(r==='committee')menu=`<div class="nav-section">งานสำนักงาน</div><button class="nav-link" data-view="dashboard">${icon('grid-1x2')}ภาพรวม</button><button class="nav-link" data-view="station">${icon('person-workspace')}บริการสมาชิก</button><button class="nav-link" data-view="requests">${icon('clipboard-check')}ตรวจคำขอ</button><button class="nav-link" data-view="payments">${icon('receipt')}ตรวจการชำระ</button><div class="nav-section">จัดการโครงการ</div><button class="nav-link" data-view="catalog">${icon('boxes')}รายการโครงการ</button><button class="nav-link" data-view="procurement">${icon('truck')}รอบจัดซื้อและรับสินค้า</button><button class="nav-link" data-view="members">${icon('people')}สมาชิก</button><button class="nav-link" data-view="ledger">${icon('journal-text')}บัญชีรายรับ–รายจ่าย</button><button class="nav-link" data-view="reports">${icon('bar-chart')}รายงานประจำปี</button><button class="nav-link" data-view="line">${icon('megaphone')}ประกาศ LINE</button>`;else menu=`<div class="nav-section">บริหารกองทุน</div><button class="nav-link" data-view="dashboard">${icon('grid-1x2')}ภาพรวม</button><button class="nav-link" data-view="approvals">${icon('file-earmark-check')}พิจารณาคำขอ</button><button class="nav-link" data-view="catalog">${icon('boxes')}รายการโครงการ</button><button class="nav-link" data-view="procurement">${icon('truck')}รอบจัดซื้อและรับสินค้า</button><button class="nav-link" data-view="members">${icon('people')}สมาชิก</button><button class="nav-link" data-view="risk">${icon('shield-exclamation')}สถานะพิเศษ</button><button class="nav-link" data-view="reports">${icon('bar-chart')}รายงานประจำปี</button><button class="nav-link" data-view="ledger">${icon('journal-text')}บัญชีรายรับ–รายจ่าย</button>`;
+function renderShell(){const u=state.user,r=u.role;let menu='';if(r==='member')menu=`<div class="nav-section">สมาชิก</div><button class="nav-link" data-view="dashboard">${icon('grid-1x2')}ภาพรวม</button><button class="nav-link" data-view="new_request">${icon('basket2')}เลือกปัจจัยการผลิต</button><button class="nav-link" data-view="my_requests">${icon('file-earmark-text')}คำขอและสัญญา</button><button class="nav-link" data-view="my_payments">${icon('cash-stack')}การชำระคืน</button><button class="nav-link" data-view="my_deliveries">${icon('box-seam')}การรับสินค้า</button><button class="nav-link" data-view="profile">${icon('person')}ข้อมูลของฉัน</button>`;else if(r==='committee')menu=`<div class="nav-section">งานสำนักงาน</div><button class="nav-link" data-view="dashboard">${icon('grid-1x2')}ภาพรวม</button><button class="nav-link" data-view="station">${icon('person-workspace')}บริการสมาชิก</button><button class="nav-link" data-view="requests">${icon('clipboard-check')}ตรวจคำขอ</button><button class="nav-link" data-view="payments">${icon('receipt')}ตรวจการชำระ</button><div class="nav-section">จัดการโครงการ</div><button class="nav-link" data-view="catalog">${icon('boxes')}รายการโครงการ</button><button class="nav-link" data-view="procurement">${icon('truck')}รอบจัดซื้อและรับสินค้า</button><button class="nav-link" data-view="members">${icon('people')}สมาชิก</button><button class="nav-link" data-view="ledger">${icon('journal-text')}บัญชีรายรับ–รายจ่าย</button><button class="nav-link" data-view="reports">${icon('bar-chart')}รายงานประจำปี</button><button class="nav-link" data-view="line">${icon('megaphone')}ประกาศ LINE</button>`;else menu=`<div class="nav-section">บริหารกองทุน</div><button class="nav-link" data-view="dashboard">${icon('grid-1x2')}ภาพรวม</button><button class="nav-link" data-view="approvals">${icon('file-earmark-check')}พิจารณาคำขอ</button><button class="nav-link" data-view="catalog">${icon('boxes')}รายการโครงการ</button><button class="nav-link" data-view="procurement">${icon('truck')}รอบจัดซื้อและรับสินค้า</button><button class="nav-link" data-view="members">${icon('people')}สมาชิก</button><button class="nav-link" data-view="risk">${icon('shield-exclamation')}สถานะพิเศษ</button><button class="nav-link" data-view="reports">${icon('bar-chart')}รายงานประจำปี</button><button class="nav-link" data-view="ledger">${icon('journal-text')}บัญชีรายรับ–รายจ่าย</button><button class="nav-link" data-view="line">${icon('megaphone')}ประกาศ LINE</button>`;
  $('#app').innerHTML=`<div class="app-shell"><aside class="sidebar" id="sidebar"><div class="brand"><div class="brand-header-row"><div class="brand-mark">${icon('building-check')}</div><button type="button" class="sidebar-close-btn" onclick="toggleSidebar(false)" aria-label="ปิดแถบนำทาง" title="ปิดแถบนำทาง">${icon('x-lg')}</button></div><div class="brand-title">กองทุนหมู่บ้านแม่ยางตาล</div><div class="brand-subtitle">ระบบบริหารจัดการโครงการประชารัฐ<br>ปุ๋ย ยา และเมล็ดพันธุ์</div></div><div class="sidebar-user"><div class="user-name">${esc(u.fullname)}</div><div class="user-role">${roleText(r)}</div></div><nav class="nav">${menu}</nav><div class="sidebar-footer"><button class="btn btn-secondary btn-block" onclick="logout()">${icon('box-arrow-right')}ออกจากระบบ</button></div></aside><div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div><section class="main"><header class="topbar"><div class="kpi-row"><button class="mobile-toggle" onclick="toggleSidebar()">${icon('list')}</button><div><h1 class="page-title" id="page-title">ภาพรวมระบบ</h1><div class="page-subtitle">${roleText(r)} · ระบบบริหารจัดการโครงการประชารัฐ</div></div></div><div class="topbar-actions"><span class="badge badge-neutral">ปีงบประมาณ ${new Date().getFullYear()+543}</span></div></header><main class="content"><div id="alert-area"></div><div id="content"></div></main></section></div><div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this)closeModal()"></div>`;document.querySelectorAll('.nav-link').forEach(x=>x.addEventListener('click',()=>{nav(x.dataset.view);toggleSidebar(false)}));nav(r==='member'?'dashboard':'dashboard')}
 function toggleSidebar(forceState){const sb=$('#sidebar');const bd=$('#sidebar-backdrop');if(!sb)return;const willOpen=forceState!==undefined?forceState:!sb.classList.contains('open');sb.classList.toggle('open',willOpen);sb.classList.toggle('active',willOpen);if(bd){bd.classList.toggle('open',willOpen);bd.classList.toggle('active',willOpen);}}
 document.addEventListener('click',e=>{const sb=$('#sidebar');if(!sb||(!sb.classList.contains('open')&&!sb.classList.contains('active')))return;if(sb.contains(e.target)||e.target.closest('.mobile-toggle'))return;toggleSidebar(false);});
@@ -503,8 +503,8 @@ async function submitRequest(e){
     renderRequestStep($('#content'));
   }
 }
-async function myRequests(c){const member=state.stationMember||state.user;const r=await api('api/requests.php?action=list&member_id='+(state.stationMember?member.id:''));state.requests=r?.data||[];c.innerHTML=`${state.stationMember?`<div class="station-banner"><strong>${icon('person-workspace')} กำลังดำเนินการแทน ${esc(member.fullname)}</strong><button class="btn btn-secondary btn-sm" onclick="nav('station')">กลับ Station</button></div>`:''}<div class="card"><div class="card-header"><div><h2 class="card-title">คำขอและสัญญา</h2><p class="card-subtitle">ติดตามขั้นตอนตั้งแต่ยื่นคำขอจนถึงชำระคืน</p></div></div>${state.requests.length?`<div class="table-wrap"><table class="table"><thead><tr><th>วันที่</th><th>ปี</th><th>ยอดคำขอ</th><th>สถานะ</th><th>การดำเนินการ</th></tr></thead><tbody>${state.requests.map(x=>`<tr><td>${new Date(x.created_at).toLocaleDateString('th-TH')}</td><td>${esc(x.year_be||'-')}</td><td>${money(x.amount_requested)} บาท</td><td>${badge(x.status)}</td><td><button class="btn btn-secondary btn-sm" onclick="requestDetail(${x.id})">${icon('eye')}รายละเอียด</button><button class="btn btn-secondary btn-sm" style="margin-left:5px" onclick="printOfficialFormModal(${x.id})">${icon('printer')}พิมพ์เอกสาร</button>${x.status==='contract_pending'?`<button class="btn btn-primary btn-sm" style="margin-left:5px" onclick="confirmContract(${x.id})">${icon('pen')}ยืนยันสัญญา</button>`:''}${x.status==='revision_requested'?`<button class="btn btn-warning btn-sm" style="margin-left:5px" onclick="reviseRequest(${x.id})">${icon('arrow-repeat')}ส่งกลับเข้าตรวจ</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:empty('ยังไม่มีคำขอ','file-earmark-text')}</div>`}
-async function requestDetail(id){const r=await api('api/requests.php?action=detail&id='+id);if(!r)return;const x=r.data;openModal('รายละเอียดคำขอ #'+x.id,`<div class="grid grid-2"><div><div class="small text-muted">สมาชิก</div><strong>${esc(x.member_name)}</strong></div><div><div class="small text-muted">ยอดคำขอ</div><strong>${money(x.amount_requested)} บาท</strong></div></div><div class="section-title">สถานะ</div>${timeline(x)}<div class="section-title">รายการ</div><div class="table-wrap"><table class="table"><thead><tr><th>รายการ</th><th>จำนวน</th><th>ราคา</th><th>รวม</th></tr></thead><tbody>${(x.items||[]).map(i=>`<tr><td>${esc(i.item_name_snapshot)}</td><td>${i.quantity} ${esc(i.unit_snapshot)}</td><td>${money(i.unit_price_snapshot)}</td><td>${money(i.line_total)}</td></tr>`).join('')}</tbody></table></div><div class="section-title">ผู้ค้ำประกัน</div>${(x.guarantors||[]).length?(x.guarantors||[]).map(g=>`<div class="notice">${esc(g.guarantor_no)}. ${esc(g.fullname)} · ${esc(g.national_id||'-')} · ${esc(g.phone||'-')}</div>`).join(''):empty('ไม่มีข้อมูลผู้ค้ำประกัน','people')}${x.revision_note?`<div class="alert alert-warning" style="margin-top:15px">${esc(x.revision_note)}</div>`:''}`,`<button class="btn btn-secondary" onclick="closeModal()">ปิด</button><button class="btn btn-primary" onclick="printOfficialFormModal(${id})">${icon('printer')}พิมพ์แบบฟอร์ม/สัญญา</button>`)}
+async function myRequests(c){const member=state.stationMember||state.user;const r=await api('api/requests.php?action=list&member_id='+(state.stationMember?member.id:''));state.requests=r?.data||[];c.innerHTML=`${state.stationMember?`<div class="station-banner"><strong>${icon('person-workspace')} กำลังดำเนินการแทน ${esc(member.fullname)}</strong><button class="btn btn-secondary btn-sm" onclick="nav('station')">กลับ Station</button></div>`:''}<div class="card"><div class="card-header"><div><h2 class="card-title">คำขอและสัญญา</h2><p class="card-subtitle">ติดตามขั้นตอนตั้งแต่ยื่นคำขอจนถึงชำระคืน</p></div></div>${state.requests.length?`<div class="table-wrap"><table class="table"><thead><tr><th>วันที่</th><th>ปี</th><th>ยอดคำขอ</th><th>สถานะ</th><th>การดำเนินการ</th></tr></thead><tbody>${state.requests.map(x=>`<tr><td>${new Date(x.created_at).toLocaleDateString('th-TH')}</td><td>${esc(x.year_be||'-')}</td><td>${money(x.amount_requested)} บาท</td><td>${badge(x.status)} ${docCountBadge(x.doc_count)}</td><td><button class="btn btn-secondary btn-sm" onclick="requestDetail(${x.id})">${icon('eye')}รายละเอียด</button><button class="btn btn-secondary btn-sm" style="margin-left:5px" onclick="printOfficialFormModal(${x.id})">${icon('printer')}พิมพ์เอกสาร</button><button class="btn btn-secondary btn-sm" style="margin-left:5px" onclick="openRequestDocumentsModal(${x.id})">${icon(canManageDocs()?'camera':'file-earmark-image')}${canManageDocs()?'เอกสารสแกน':'ดูเอกสารสแกน'}</button>${x.status==='contract_pending'?`<button class="btn btn-primary btn-sm" style="margin-left:5px" onclick="confirmContract(${x.id})">${icon('pen')}ยืนยันสัญญา</button>`:''}${x.status==='revision_requested'?`<button class="btn btn-warning btn-sm" style="margin-left:5px" onclick="reviseRequest(${x.id})">${icon('arrow-repeat')}ส่งกลับเข้าตรวจ</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:empty('ยังไม่มีคำขอ','file-earmark-text')}</div>`}
+async function requestDetail(id){const r=await api('api/requests.php?action=detail&id='+id);if(!r)return;const x=r.data;openModal('รายละเอียดคำขอ #'+x.id,`<div class="grid grid-2"><div><div class="small text-muted">สมาชิก</div><strong>${esc(x.member_name)}</strong></div><div><div class="small text-muted">ยอดคำขอ</div><strong>${money(x.amount_requested)} บาท</strong></div></div><div class="section-title">สถานะ</div>${timeline(x)}<div class="section-title">รายการ</div><div class="table-wrap"><table class="table"><thead><tr><th>รายการ</th><th>จำนวน</th><th>ราคา</th><th>รวม</th></tr></thead><tbody>${(x.items||[]).map(i=>`<tr><td>${esc(i.item_name_snapshot)}</td><td>${i.quantity} ${esc(i.unit_snapshot)}</td><td>${money(i.unit_price_snapshot)}</td><td>${money(i.line_total)}</td></tr>`).join('')}</tbody></table></div><div class="section-title">ผู้ค้ำประกัน</div>${(x.guarantors||[]).length?(x.guarantors||[]).map(g=>`<div class="notice">${esc(g.guarantor_no)}. ${esc(g.fullname)} · ${esc(g.national_id||'-')} · ${esc(g.phone||'-')}</div>`).join(''):empty('ไม่มีข้อมูลผู้ค้ำประกัน','people')}<div class="section-title">เอกสารที่สแกนเก็บไว้</div><div class="notice">${(x.documents||[]).length?`จัดเก็บแล้ว <strong>${x.documents.length} ไฟล์</strong> — กดปุ่ม "เอกสารสแกน" ด้านล่างเพื่อเปิดดู`:'ยังไม่มีเอกสารที่สแกนเก็บไว้ในระบบ'}</div>${x.revision_note?`<div class="alert alert-warning" style="margin-top:15px">${esc(x.revision_note)}</div>`:''}`,`<button class="btn btn-secondary" onclick="closeModal()">ปิด</button><button class="btn btn-secondary" onclick="openRequestDocumentsModal(${id})">${icon(canManageDocs()?'camera':'file-earmark-image')}${canManageDocs()?'เอกสารสแกน':'ดูเอกสารสแกน'}</button><button class="btn btn-primary" onclick="printOfficialFormModal(${id})">${icon('printer')}พิมพ์แบบฟอร์ม/สัญญา</button>`)}
 async function confirmContract(id){openModal('ยืนยันสัญญาและกำหนดแผนชำระ',`<form id="contract-form"><div class="form-group"><label class="form-label">รูปแบบการชำระ</label><select class="form-select" id="pay-mode"><option value="installment">แบ่งชำระเป็นงวด</option><option value="lump_sum">ชำระเป็นก้อน</option></select></div><div class="form-grid"><div class="form-group"><label class="form-label">จำนวนงวด</label><input type="number" min="1" max="60" class="form-control" id="pay-count" value="12"></div><div class="form-group"><label class="form-label">หักเงินค้ำประกันความเสี่ยง (ถ้ามี)</label><input type="number" min="0" class="form-control" id="risk-deduction" value="0"></div></div><div class="form-group"><label class="form-label">วันครบกำหนดงวดแรก</label><input type="date" class="form-control" id="first-due" value="${new Date().toISOString().slice(0,10)}"></div><div class="notice">ระบบจะคำนวณดอกเบี้ยตามอัตรา 6% ต่อปีตามข้อมูลโครงการ และสร้างตารางงวดสำหรับติดตามการชำระ</div><button class="btn btn-primary btn-block">${icon('check2-circle')}ยืนยันสัญญา</button></form>`);$('#contract-form').addEventListener('submit',async e=>{e.preventDefault();const r=await api('api/requests.php?action=confirm_contract'+(state.stationMember?'&member_id='+state.stationMember.id:''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payment_mode:$('#pay-mode').value,installment_count:$('#pay-count').value,risk_deduction:$('#risk-deduction').value,first_due_date:$('#first-due').value})});if(r){closeModal();nav('my_requests')}})}
 async function reviseRequest(id){const r=await api('api/requests.php?action=revise',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,member_id:state.stationMember?.id})});if(r){toast(r.message);nav('my_requests')}}
 async function requests(c){
@@ -534,10 +534,11 @@ async function requests(c){
               <tr>
                 <td><strong>${esc(x.fullname)}</strong><div class="small text-muted">${esc(x.username || '')}</div></td>
                 <td>${money(x.amount_requested)}</td>
-                <td>${badge(x.status)}</td>
+                <td>${badge(x.status)}<div style="margin-top:4px">${docCountBadge(x.doc_count)}</div></td>
                 <td>${new Date(x.created_at).toLocaleDateString('th-TH')}</td>
                 <td>
                   <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button class="btn btn-secondary btn-sm" onclick="openRequestDocumentsModal(${x.id})">${icon('camera')} เอกสารสแกน</button>
                     ${['contract_pending','member_confirmed','active','completed'].includes(x.status) ? `
                       <button class="btn btn-primary btn-sm" onclick="printOfficialFormModal(${x.id})">${icon('printer')} พิมพ์สัญญาให้เซ็น</button>
                     ` : ''}
@@ -580,6 +581,7 @@ async function committeeRequest(id){
     ` : ''}
   `, `
     <button class="btn btn-secondary" onclick="closeModal()">ปิด</button>
+    <button class="btn btn-secondary" onclick="openRequestDocumentsModal(${id})">${icon('camera')} เอกสารสแกน (${(x.documents || []).length})</button>
     ${['contract_pending','member_confirmed','active','completed'].includes(x.status) ? `
       <button class="btn btn-primary" onclick="printOfficialFormModal(${id})">${icon('printer')} พิมพ์ชุดเอกสารสัญญาให้เซ็น</button>
     ` : ''}
@@ -618,10 +620,11 @@ async function approvals(c){
                 <td><strong>${esc(x.fullname)}</strong><div class="small text-muted">${esc(x.username || '')}</div></td>
                 <td>${money(x.amount_requested)}</td>
                 <td>${esc(x.purpose)}</td>
-                <td>${new Date(x.created_at).toLocaleDateString('th-TH')}</td>
+                <td>${new Date(x.created_at).toLocaleDateString('th-TH')}<div style="margin-top:4px">${docCountBadge(x.doc_count)}</div></td>
                 <td>
                   <div style="display:flex;gap:6px;flex-wrap:wrap">
                     <button class="btn btn-primary btn-sm" onclick="presidentRequest(${x.id})">${icon('file-earmark-check')} พิจารณา</button>
+                    <button class="btn btn-secondary btn-sm" onclick="openRequestDocumentsModal(${x.id})">${icon('camera')} เอกสารสแกน</button>
                     <button class="btn btn-secondary btn-sm" onclick="printOfficialFormModal(${x.id})">${icon('printer')} ดูร่างสัญญา</button>
                   </div>
                 </td>
@@ -656,6 +659,7 @@ async function presidentRequest(id){
     <textarea id="pres-note" class="form-control" placeholder="บันทึกข้อสังเกตหรือคำสั่งอนุมัติ"></textarea>
   `, `
     <button class="btn btn-secondary" onclick="closeModal()">ปิด</button>
+    <button class="btn btn-secondary" onclick="openRequestDocumentsModal(${id})">${icon('camera')} เอกสารสแกน (${(x.documents || []).length})</button>
     <button class="btn btn-secondary" onclick="printOfficialFormModal(${id})">${icon('printer')} พิมพ์ร่างสัญญา</button>
     <button class="btn btn-warning" onclick="presidentDecision(${id},'reject')">${icon('arrow-return-left')} ส่งกลับแก้ไข</button>
     <button class="btn btn-primary" onclick="presidentDecision(${id},'approve')">${icon('check2-circle')} อนุมัติคำขอ</button>
@@ -1679,6 +1683,9 @@ async function reports(c){
         <button class="report-tab-btn ${state.reportTab === 'forms' ? 'active' : ''}" onclick="switchReportTab('forms')">
           ${icon('file-earmark-text')} แบบฟอร์มพิมพ์เอกสาร/สัญญา
         </button>
+        <button class="report-tab-btn ${state.reportTab === 'documents' ? 'active' : ''}" onclick="switchReportTab('documents')">
+          ${icon('camera')} คลังเอกสารสัญญา (สแกนแล้ว)
+        </button>
       </div>
       <div id="report-tab-body"></div>
     </div>
@@ -1690,7 +1697,7 @@ async function reports(c){
 function switchReportTab(tab){
   state.reportTab = tab;
   document.querySelectorAll('.report-tab-btn').forEach(b => b.classList.toggle('active', b.textContent.includes(
-    tab === 'annual' ? 'สรุปประจำปี' : tab === 'members' ? 'รายงานสมาชิก' : tab === 'financial' ? 'รายงานการเงิน' : 'แบบฟอร์มพิมพ์'
+    tab === 'annual' ? 'สรุปประจำปี' : tab === 'members' ? 'รายงานสมาชิก' : tab === 'financial' ? 'รายงานการเงิน' : tab === 'documents' ? 'คลังเอกสารสัญญา' : 'แบบฟอร์มพิมพ์'
   )));
   renderActiveReportTab();
 }
@@ -1707,6 +1714,8 @@ async function renderActiveReportTab(){
     return renderFinancialReport(body);
   } else if (state.reportTab === 'forms') {
     return renderFormsReport(body);
+  } else if (state.reportTab === 'documents') {
+    return renderDocumentsArchiveReport(body);
   }
 }
 
@@ -2433,7 +2442,8 @@ function generateFormHtml(type, d){
     clause('๑','ผู้กู้ตกลงกู้เงินจากผู้ให้กู้ และผู้ให้กู้ตกลงให้ผู้กู้ กู้เงินได้ตามมติที่ประชุมวิสามัญครั้งที่ '+blank('30px')+'/๒๕'+fill(yearShort,'28px')+' ลงวันที่ '+fill(fullDateText,'130px')+' เป็นจำนวนเงิน '+fill(money(d.amount_num),'90px')+' บาท ('+fill(d.amount_text,'180px')+') โดยผู้กู้ได้รับเงินจำนวนดังกล่าวจากผู้ให้กู้ถูกต้องครบถ้วนแล้วด้วยการโอนเงินเข้าบัญชีเงินออมทรัพย์ของผู้กู้ ชื่อบัญชี '+fill(req.fullname,'150px')+' เลขที่บัญชี '+blank('130px')+' ซึ่งผู้กู้ได้กู้ยืมเงินเพื่อนำไปใช้จ่ายหรือดำเนินการเกี่ยวกับ '+fill(req.purpose,'180px')+' รายละเอียดปรากฏตามคำขอกู้ยืมเงินตามเอกสารแนบ (กทบ.๐๑) ซึ่งให้ถือเป็นส่วนหนึ่งของสัญญากู้ฉบับนี้')+
     clause('๒','ผู้กู้ตกลงให้ดอกเบี้ยเงินกู้แก่ผู้ให้กู้ในอัตราร้อยละ '+fill(toThaiDigits(req.interest_rate||'6'),'40px')+' บาทต่อปี ของเงินต้นดังกล่าวในข้อ ๑')+
     clause('๓','ผู้กู้สัญญาว่าจะใช้เงินต้นพร้อมดอกเบี้ยดังกล่าวในข้อ ๑ และ ๒ คืนให้แก่ผู้ให้กู้ ดังนี้<br>'+(isLump?'☑':'☐')+' ผู้กู้จะชำระงวดเดียวให้เสร็จสิ้นภายในวันที่ '+fill(isLump&&dueParts?toThaiDigits(dueParts.day):'','28px')+' เดือน '+fill(isLump&&dueParts?dueParts.month:'','70px')+' พ.ศ. '+fill(isLump&&dueParts?toThaiDigits(dueParts.year):'','42px')+'<br>'+(isInst?'☑':'☐')+' ผู้กู้จะชำระเป็นรายงวด จำนวน '+fill(isInst?toThaiDigits(plan.installment_count||ins.length):'','35px')+' งวด ชำระงวดละ '+fill(isInst?instAmount:'','90px')+' บาท ภายในวันที่ '+fill(isInst&&dueParts?toThaiDigits(dueParts.day):'','28px')+' ของทุกเดือนจนครบถ้วนทั้งหมด โดยจะเริ่มชำระงวดแรกในวันที่ '+fill(isInst&&dueParts?toThaiDigits(dueParts.day):'','28px')+' เดือน '+fill(isInst&&dueParts?dueParts.month:'','65px')+' พ.ศ. '+fill(isInst&&dueParts?toThaiDigits(dueParts.year):'','40px')+' และจะชำระให้เสร็จสิ้นภายในวันที่ '+fill(isInst&&lastDueParts?toThaiDigits(lastDueParts.day):'','28px')+' เดือน '+fill(isInst&&lastDueParts?lastDueParts.month:'','65px')+' พ.ศ. '+fill(isInst&&lastDueParts?toThaiDigits(lastDueParts.year):'','40px')+'<br>หากผู้กู้ไม่ชำระเงินคืนงวดหนึ่งงวดใดถือว่าผู้กู้ผิดนัดทั้งหมด')+
-    clause('๔','หากผู้กู้ไม่ปฏิบัติตามสัญญานี้แม้เพียงข้อใดข้อหนึ่ง ให้ถือว่าผู้กู้ผิดสัญญาและยินยอมชำระเงินกู้ตามสัญญาพร้อมทั้งดอกเบี้ยตามข้อ ๒ และเบี้ยปรับในอัตราร้อยละ '+blank('40px')+' บาทต่อวัน/เดือน/ปี ตามระเบียบข้อบังคับของผู้ให้กู้ คืนแก่ผู้ให้กู้ทันทีโดยมิพักต้องบอกกล่าวอีก และผู้กู้ยินยอมชดใช้ค่าเสียหายทั้งปวงที่ผู้ให้กู้ต้องเสียไปในการฟ้องร้องบังคับคดีเพื่อให้ผู้กู้ชำระหนี้คืนแก่ผู้ให้กู้ตามสัญญานี้');
+    clause('๔','หากผู้กู้ไม่ปฏิบัติตามสัญญานี้แม้เพียงข้อใดข้อหนึ่ง ให้ถือว่าผู้กู้ผิดสัญญาและยินยอมชำระเงินกู้ตามสัญญาพร้อมทั้งดอกเบี้ยตามข้อ ๒ และเบี้ยปรับในอัตราร้อยละ '+blank('40px')+' บาทต่อวัน/เดือน/ปี ตามระเบียบข้อบังคับของผู้ให้กู้ คืนแก่ผู้ให้กู้ทันทีโดยมิพักต้องบอกกล่าวอีก และผู้กู้ยินยอมชดใช้ค่าเสียหายทั้งปวงที่ผู้ให้กู้ต้องเสียไปในการฟ้องร้องบังคับคดีเพื่อให้ผู้กู้ชำระหนี้คืนแก่ผู้ให้กู้ตามสัญญานี้')+
+    '<div style="margin-top:16px;display:flex;justify-content:flex-end;page-break-inside:avoid"><div style="text-align:center;font-size:11.5pt;line-height:1.5">ลงชื่อ'+blank('150px')+'ผู้กู้ (เซ็นกำกับหน้า ๑)<br>('+fill(req.fullname,'140px')+')</div></div>';
 
   const g0=gs[0]||{}, g1=gs[1]||{};
   const ktb04p2=
@@ -2550,6 +2560,567 @@ function enhanceSelects(root=document){
 document.addEventListener('click',()=>closeAllCustomSelects(null));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAllCustomSelects(null);});
 const _selectObserver=new MutationObserver(()=>enhanceSelects(document));
+
+// =============================================================
+// Signed Document Scan & Archive (Mobile-Camera First)
+// =============================================================
+const SIGNED_DOC_TYPES = [
+  { key: 'signed_contract',       group: 'signed',     label: 'สัญญากู้ยืมเงิน (กทบ.๐๔) ลงนามแล้ว',       hint: 'ปกติ 2 หน้า — ถ่ายเพิ่มทีละหน้าได้' },
+  { key: 'signed_guarantor',      group: 'signed',     label: 'สัญญาค้ำประกัน (กทบ.๐๕) ลงนามแล้ว',        hint: 'ผู้ค้ำประกันลงนามพร้อมพยาน' },
+  { key: 'signed_spouse_consent', group: 'signed',     label: 'หนังสือยินยอมคู่สมรส (กทบ.๐๓) ลงนามแล้ว',    hint: 'กรณีผู้กู้สมรสแล้ว' },
+  { key: 'signed_proposal',       group: 'signed',     label: 'แบบคำขอกู้ยืม (กทบ.๐๑/๐๒) ลงนามแล้ว',      hint: 'แบบคำขอที่มีลายเซ็นผู้กู้' },
+  { key: 'signed_all_in_one',     group: 'signed',     label: 'ชุดสัญญาสแกนรวม (กทบ.๐๔+๐๕+๐๓)',           hint: 'กรณีสแกนรวมหลายฉบับเป็นชุดเดียว' },
+  { key: 'id_card',               group: 'supporting', label: 'สำเนาบัตรประชาชน',                          hint: 'ผู้กู้ / ผู้ค้ำประกัน' },
+  { key: 'house_reg',             group: 'supporting', label: 'สำเนาทะเบียนบ้าน',                          hint: 'ผู้กู้ / ผู้ค้ำประกัน' },
+  { key: 'land_deed',             group: 'supporting', label: 'เอกสารสิทธิที่ดิน / หลักประกัน',             hint: 'ถ้ามี' },
+  { key: 'other',                 group: 'supporting', label: 'เอกสารเพิ่มเติมอื่นๆ',                       hint: 'หลักฐานประกอบเพิ่มเติม' },
+];
+
+function docTypeMeta(key){
+  return SIGNED_DOC_TYPES.find(t => t.key === key) || { key, group: 'supporting', label: key || 'เอกสาร', hint: '' };
+}
+function canManageDocs(){
+  return ['committee', 'president'].includes(state.user?.role);
+}
+function docCountBadge(count){
+  const n = Number(count || 0);
+  return n > 0
+    ? `<span class="badge badge-success">${icon('file-earmark-check')} เอกสาร ${n} ไฟล์</span>`
+    : `<span class="badge badge-neutral">${icon('file-earmark')} ยังไม่แนบ</span>`;
+}
+function formatFileSize(bytes){
+  const b = Number(bytes || 0);
+  if (!b) return '-';
+  if (b < 1024) return b + ' B';
+  if (b < 1024 * 1024) return (b / 1024).toFixed(0) + ' KB';
+  return (b / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+state.docModalRequestId = null;
+state.docModalCache = [];
+state.scanQueue = []; // { id, file, isImage, name, rotation, mode, previewUrl, processedBlob, processedSize }
+state.scanUploadRequestId = null;
+state.scanUploadDocType = 'signed_contract';
+state.docArchiveYear = '';
+state.docArchiveFilter = 'all';
+state.docArchiveQuery = '';
+
+function docFileUrl(docId, download = false){
+  return `api/documents.php?action=file&id=${encodeURIComponent(docId)}${download ? '&download=1' : ''}`;
+}
+
+async function openRequestDocumentsModal(requestId){
+  state.docModalRequestId = Number(requestId);
+  openModal(`เอกสารสแกนคำขอ #${requestId}`, `<div class="empty">${icon('arrow-repeat')} กำลังโหลดรายการเอกสาร...</div>`, `<button class="btn btn-secondary" onclick="closeModal()">ปิด</button>`);
+  await refreshRequestDocumentsModal(requestId);
+}
+
+async function refreshRequestDocumentsModal(requestId){
+  const r = await api(`api/documents.php?action=list&request_id=${encodeURIComponent(requestId)}`);
+  if (!r) return;
+  const req = r.request || {};
+  const docs = r.data || [];
+  const manage = !!r.can_manage;
+  state.docModalCache = docs;
+
+  const grouped = {};
+  docs.forEach(d => {
+    (grouped[d.document_type] = grouped[d.document_type] || []).push(d);
+  });
+
+  const renderGroup = (title, groupKey) => {
+    const types = SIGNED_DOC_TYPES.filter(t => t.group === groupKey);
+    return `
+      <div class="section-title" style="margin-top:14px">${esc(title)}</div>
+      <div class="doc-checklist-grid">
+        ${types.map(t => {
+          const list = grouped[t.key] || [];
+          const hasFiles = list.length > 0;
+          return `
+            <div class="doc-item-card ${hasFiles ? 'has-files' : ''}">
+              <div class="doc-item-head">
+                <div>
+                  <div class="doc-item-title">${esc(t.label)}</div>
+                  <div class="small text-muted">${esc(t.hint)}</div>
+                </div>
+                <div class="doc-item-actions">
+                  ${hasFiles ? `<span class="badge badge-success">${list.length} หน้า/ไฟล์</span>` : `<span class="badge badge-neutral">ยังไม่แนบ</span>`}
+                  ${manage ? `<button type="button" class="btn btn-primary btn-sm" onclick="openDocUploadModal(${requestId}, '${t.key}')">${icon('camera')} ${hasFiles ? 'ถ่ายเพิ่ม' : 'ถ่าย/แนบ'}</button>` : ''}
+                </div>
+              </div>
+              ${hasFiles ? `
+                <div class="doc-thumb-row">
+                  ${list.map(d => {
+                    const isPdf = d.mime_type === 'application/pdf';
+                    return `
+                      <div class="doc-thumb-tile">
+                        <button type="button" class="doc-thumb-preview" onclick="previewScannedDocument(${d.id})" title="คลิกเพื่อเปิดดู">
+                          ${isPdf
+                            ? `<div class="doc-pdf-icon">${icon('file-earmark-pdf')}<span>PDF</span></div>`
+                            : `<img src="${docFileUrl(d.id)}" alt="หน้า ${esc(d.page_no)}" loading="lazy">`}
+                        </button>
+                        <div class="doc-thumb-meta">
+                          <strong>หน้า ${esc(d.page_no)}</strong> · <span class="text-muted">${formatFileSize(d.file_size)}</span>
+                          ${d.note ? `<div class="doc-thumb-note">${esc(d.note)}</div>` : ''}
+                        </div>
+                        <div class="doc-thumb-btns">
+                          <button type="button" class="btn btn-secondary btn-sm" onclick="previewScannedDocument(${d.id})" title="ดู">${icon('eye')}</button>
+                          <a class="btn btn-secondary btn-sm" href="${docFileUrl(d.id, true)}" title="ดาวน์โหลด">${icon('download')}</a>
+                          ${manage ? `<button type="button" class="btn btn-secondary btn-sm" onclick="editDocNote(${d.id}, ${requestId})" title="แก้หมายเหตุ">${icon('pencil')}</button>` : ''}
+                          ${manage ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteScannedDoc(${d.id}, ${requestId})" title="ลบ">${icon('trash')}</button>` : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  };
+
+  const body = `
+    <div class="notice" style="margin-bottom:12px">
+      <strong>คำขอ #${esc(req.id || requestId)}</strong> · ${esc(req.member_name || '')} · วงเงิน <strong>${money(req.amount_requested)} บาท</strong>
+      ${req.marital_status === 'married' ? ' · <span class="badge badge-info">สมรส (แนะนำแนบ กทบ.๐๓)</span>' : ''}
+      <div class="small text-muted" style="margin-top:4px">
+        ${manage ? 'สามารถใช้กล้องมือถือถ่ายเอกสารที่เซ็นแล้วแนบเพิ่มหรือแก้ไขได้ทุกเมื่อ' : 'แสดงเอกสารที่คณะกรรมการสแกนเก็บไว้ (สิทธิ์ดูได้อย่างเดียว)'}
+      </div>
+    </div>
+    ${renderGroup('แบบฟอร์มทางการที่ลงนามแล้ว', 'signed')}
+    ${renderGroup('เอกสารแนบประกอบ', 'supporting')}
+  `;
+
+  const foot = `
+    <button class="btn btn-secondary" onclick="closeModal()">ปิด</button>
+    ${docs.length ? `<button class="btn btn-secondary" onclick="printAllSignedDocs(${requestId})">${icon('printer')} พิมพ์รวมชุดเอกสาร</button>` : ''}
+    ${manage ? `<button class="btn btn-primary" onclick="openDocUploadModal(${requestId}, 'signed_contract')">${icon('camera')} ถ่ายเอกสารด้วยกล้อง</button>` : ''}
+  `;
+
+  openModal(`เอกสารสแกนคำขอ #${requestId}`, body, foot);
+}
+
+function clearScanQueue(){
+  (state.scanQueue || []).forEach(item => {
+    if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+  });
+  state.scanQueue = [];
+}
+
+function openDocUploadModal(requestId, docType = 'signed_contract'){
+  if (!canManageDocs()) return toast('คุณไม่มีสิทธิ์แนบเอกสาร', 'error');
+  clearScanQueue();
+  state.scanUploadRequestId = Number(requestId);
+  state.scanUploadDocType = docType;
+  renderDocUploadModal();
+}
+
+function renderDocUploadModal(){
+  const reqId = state.scanUploadRequestId;
+  const docType = state.scanUploadDocType;
+  const options = SIGNED_DOC_TYPES.map(t => `<option value="${t.key}" ${t.key === docType ? 'selected' : ''}>${esc(t.label)}</option>`).join('');
+
+  const body = `
+    <div class="form-group">
+      <label class="form-label">ประเภทเอกสาร</label>
+      <select class="form-select" id="scan-doc-type" onchange="state.scanUploadDocType=this.value">${options}</select>
+    </div>
+
+    <div class="scan-capture-box">
+      <input type="file" id="scan-camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleScanFilesSelected(this.files); this.value='';">
+      <input type="file" id="scan-file-input" accept="image/*,application/pdf" multiple style="display:none" onchange="handleScanFilesSelected(this.files); this.value='';">
+      <button type="button" class="btn btn-primary scan-camera-cta" onclick="document.getElementById('scan-camera-input').click()">
+        ${icon('camera-fill')}
+        <span>${state.scanQueue.length ? 'ถ่ายหน้าถัดไปด้วยกล้อง' : 'ถ่ายรูปเอกสารด้วยกล้อง'}</span>
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="document.getElementById('scan-file-input').click()">
+        ${icon('folder2-open')} เลือกรูปจากอัลบั้ม / ไฟล์ PDF
+      </button>
+      <div class="small text-muted" style="margin-top:6px">
+        แนะนำวางกระดาษบนพื้นเรียบ แสงสว่างพอเหมาะ — ระบบจะย่อขนาดให้อัตโนมัติ (~250–400 KB/หน้า)
+      </div>
+    </div>
+
+    <div id="scan-preview-mount"></div>
+
+    <div class="form-group" style="margin-top:14px">
+      <label class="form-label">หมายเหตุเอกสาร (ไม่บังคับ)</label>
+      <input class="form-control" id="scan-doc-note" placeholder="เช่น ฉบับจริงเก็บที่แฟ้มปี 2569 ลำดับที่ 12">
+    </div>
+  `;
+
+  const foot = `
+    <button type="button" class="btn btn-secondary" onclick="clearScanQueue(); openRequestDocumentsModal(${reqId})">${icon('arrow-left')} กลับรายการเอกสาร</button>
+    <button type="button" class="btn btn-primary" id="btn-submit-scan" ${state.scanQueue.length ? '' : 'disabled'} onclick="submitDocUpload()">${icon('cloud-arrow-up')} บันทึกเอกสารเข้าระบบ (${state.scanQueue.length})</button>
+  `;
+
+  openModal(`ถ่าย/แนบเอกสาร · คำขอ #${reqId}`, body, foot);
+  renderScanPreviewList();
+}
+
+async function handleScanFilesSelected(fileList){
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const noteVal = $('#scan-doc-note')?.value || '';
+  for (const file of files) {
+    if (state.scanQueue.length >= 20) {
+      toast('แนบได้สูงสุด 20 หน้าต่อครั้ง', 'error');
+      break;
+    }
+    const isImage = file.type.startsWith('image/');
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isImage && !isPdf) {
+      toast('รองรับเฉพาะรูปภาพหรือ PDF เท่านั้น', 'error');
+      continue;
+    }
+    const item = {
+      id: Date.now() + Math.random(),
+      file,
+      isImage,
+      name: file.name || (isPdf ? 'document.pdf' : 'scan.jpg'),
+      rotation: 0,
+      mode: 'scan', // default crisp B&W scan mode for photos
+      previewUrl: '',
+      processedBlob: isImage ? null : file,
+      processedSize: file.size,
+    };
+    if (isImage) {
+      await processScanImageItem(item);
+    }
+    state.scanQueue.push(item);
+  }
+  const ctaSpan = document.querySelector('.scan-camera-cta span');
+  if (ctaSpan) ctaSpan.textContent = state.scanQueue.length ? 'ถ่ายหน้าถัดไปด้วยกล้อง' : 'ถ่ายรูปเอกสารด้วยกล้อง';
+  if ($('#scan-doc-note') && noteVal) $('#scan-doc-note').value = noteVal;
+  renderScanPreviewList();
+}
+
+function loadImageElement(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพได้')); };
+    img.src = url;
+  });
+}
+
+async function processScanImageItem(item){
+  try {
+    const img = await loadImageElement(item.file);
+    const maxDim = 1600;
+    const rotated = (item.rotation % 180) !== 0;
+    const srcW = img.naturalWidth || img.width;
+    const srcH = img.naturalHeight || img.height;
+    let drawW = srcW;
+    let drawH = srcH;
+    const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+    drawW = Math.max(1, Math.round(srcW * scale));
+    drawH = Math.max(1, Math.round(srcH * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = rotated ? drawH : drawW;
+    canvas.height = rotated ? drawW : drawH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((item.rotation * Math.PI) / 180);
+    ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.restore();
+
+    if (item.mode === 'scan') {
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+      const contrast = 1.45;
+      const brightness = 18;
+      for (let i = 0; i < d.length; i += 4) {
+        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        let v = (gray - 128) * contrast + 128 + brightness;
+        if (v > 235) v = 255;
+        else if (v < 0) v = 0;
+        d[i] = d[i + 1] = d[i + 2] = v;
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.80));
+    if (blob) {
+      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      item.processedBlob = blob;
+      item.processedSize = blob.size;
+      item.previewUrl = URL.createObjectURL(blob);
+    }
+  } catch (err) {
+    console.error(err);
+    toast('ประมวลผลรูปไม่สำเร็จ ใช้ไฟล์ต้นฉบับแทน', 'warning');
+    item.processedBlob = item.file;
+    item.processedSize = item.file.size;
+    item.previewUrl = URL.createObjectURL(item.file);
+  }
+}
+
+async function rotateScanItem(idx, delta){
+  const item = state.scanQueue[idx];
+  if (!item || !item.isImage) return;
+  item.rotation = (item.rotation + delta + 360) % 360;
+  await processScanImageItem(item);
+  renderScanPreviewList();
+}
+
+async function toggleScanMode(idx){
+  const item = state.scanQueue[idx];
+  if (!item || !item.isImage) return;
+  item.mode = item.mode === 'scan' ? 'color' : 'scan';
+  await processScanImageItem(item);
+  renderScanPreviewList();
+}
+
+function moveScanItem(idx, dir){
+  const target = idx + dir;
+  if (target < 0 || target >= state.scanQueue.length) return;
+  const tmp = state.scanQueue[idx];
+  state.scanQueue[idx] = state.scanQueue[target];
+  state.scanQueue[target] = tmp;
+  renderScanPreviewList();
+}
+
+function removeScanItem(idx){
+  const item = state.scanQueue[idx];
+  if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
+  state.scanQueue.splice(idx, 1);
+  renderScanPreviewList();
+}
+
+function renderScanPreviewList(){
+  const mount = $('#scan-preview-mount');
+  const submitBtn = $('#btn-submit-scan');
+  if (submitBtn) {
+    submitBtn.disabled = !state.scanQueue.length;
+    submitBtn.innerHTML = `${icon('cloud-arrow-up')} บันทึกเอกสารเข้าระบบ (${state.scanQueue.length})`;
+  }
+  if (!mount) return;
+  if (!state.scanQueue.length) {
+    mount.innerHTML = '';
+    return;
+  }
+  mount.innerHTML = `
+    <div class="section-title" style="margin-top:12px">ภาพ/ไฟล์ที่รออัปโหลด (${state.scanQueue.length} หน้า)</div>
+    <div class="scan-preview-grid">
+      ${state.scanQueue.map((item, idx) => `
+        <div class="scan-thumb-card">
+          <div class="scan-thumb-img-wrap">
+            ${item.isImage
+              ? `<img src="${item.previewUrl}" alt="หน้าที่ ${idx + 1}">`
+              : `<div class="doc-pdf-icon">${icon('file-earmark-pdf')}<span>${esc(item.name)}</span></div>`}
+            <span class="scan-page-pill">หน้า ${idx + 1}</span>
+          </div>
+          <div class="small text-muted" style="margin-top:4px">${formatFileSize(item.processedSize)}${item.isImage ? (item.mode === 'scan' ? ' · ขาว-ดำคมชัด' : ' · สีต้นฉบับ') : ' · PDF'}</div>
+          <div class="scan-toolbar">
+            ${item.isImage ? `
+              <button type="button" class="btn btn-secondary btn-sm" onclick="rotateScanItem(${idx}, -90)" title="หมุนซ้าย">${icon('arrow-counterclockwise')}</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="rotateScanItem(${idx}, 90)" title="หมุนขวา">${icon('arrow-clockwise')}</button>
+              <button type="button" class="btn ${item.mode === 'scan' ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="toggleScanMode(${idx})" title="สลับโหมดขาว-ดำ / สี">${item.mode === 'scan' ? 'ขาว-ดำ' : 'สี'}</button>
+            ` : ''}
+            ${idx > 0 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="moveScanItem(${idx}, -1)" title="เลื่อนขึ้น">${icon('arrow-left')}</button>` : ''}
+            ${idx < state.scanQueue.length - 1 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="moveScanItem(${idx}, 1)" title="เลื่อนลง">${icon('arrow-right')}</button>` : ''}
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeScanItem(${idx})" title="เอาออก">${icon('x-lg')}</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function submitDocUpload(){
+  if (!state.scanQueue.length) return toast('กรุณาถ่ายรูปหรือเลือกไฟล์ก่อน', 'error');
+  const btn = $('#btn-submit-scan');
+  if (btn) { btn.disabled = true; btn.innerHTML = `${icon('arrow-repeat')} กำลังอัปโหลด...`; }
+
+  const fd = new FormData();
+  fd.append('request_id', String(state.scanUploadRequestId));
+  fd.append('document_type', state.scanUploadDocType);
+  fd.append('note', ($('#scan-doc-note')?.value || '').trim());
+
+  state.scanQueue.forEach((item, idx) => {
+    const ext = item.isImage ? 'jpg' : 'pdf';
+    const fileName = `${state.scanUploadDocType}_p${idx + 1}.${ext}`;
+    fd.append('files[]', item.processedBlob || item.file, fileName);
+  });
+
+  const r = await api('api/documents.php?action=upload', { method: 'POST', body: fd });
+  if (r) {
+    toast(r.message || 'บันทึกเอกสารเรียบร้อยแล้ว');
+    clearScanQueue();
+    await refreshRequestDocumentsModal(state.scanUploadRequestId);
+    if (state.view === 'reports' && state.reportTab === 'documents') {
+      renderDocumentsArchiveReport($('#report-tab-body'));
+    } else if (state.view === 'requests') {
+      requests($('#content'));
+    } else if (state.view === 'approvals') {
+      approvals($('#content'));
+    }
+  } else if (btn) {
+    btn.disabled = false;
+    btn.innerHTML = `${icon('cloud-arrow-up')} บันทึกเอกสารเข้าระบบ (${state.scanQueue.length})`;
+  }
+}
+
+function previewScannedDocument(docId){
+  const doc = (state.docModalCache || []).find(d => Number(d.id) === Number(docId));
+  if (!doc) return;
+  const meta = docTypeMeta(doc.document_type);
+  const url = docFileUrl(doc.id);
+  const dlUrl = docFileUrl(doc.id, true);
+  const isPdf = doc.mime_type === 'application/pdf';
+  const reqId = doc.request_id || state.docModalRequestId;
+
+  const body = `
+    <div class="notice" style="margin-bottom:10px">
+      <strong>${esc(meta.label)}</strong> · หน้า ${esc(doc.page_no)} · ${formatFileSize(doc.file_size)}
+      ${doc.note ? `<div class="small" style="margin-top:3px">หมายเหตุ: ${esc(doc.note)}</div>` : ''}
+    </div>
+    <div class="doc-viewer-box">
+      ${isPdf
+        ? `<iframe src="${url}" class="doc-viewer-frame" title="เอกสาร PDF"></iframe>`
+        : `<img src="${url}" class="doc-viewer-img" alt="${esc(meta.label)} หน้า ${esc(doc.page_no)}">`}
+    </div>
+  `;
+  const foot = `
+    <button type="button" class="btn btn-secondary" onclick="openRequestDocumentsModal(${reqId})">${icon('arrow-left')} กลับรายการ</button>
+    <a class="btn btn-secondary" href="${url}" target="_blank" rel="noopener">${icon('box-arrow-up-right')} เปิดแท็บใหม่</a>
+    <a class="btn btn-primary" href="${dlUrl}">${icon('download')} ดาวน์โหลด</a>
+  `;
+  openModal(`ดูเอกสาร · คำขอ #${reqId}`, body, foot);
+}
+
+async function editDocNote(docId, requestId){
+  const doc = (state.docModalCache || []).find(d => Number(d.id) === Number(docId));
+  if (!doc) return;
+  const newNote = prompt('แก้ไขหมายเหตุเอกสาร:', doc.note || '');
+  if (newNote === null) return;
+  const r = await api('api/documents.php?action=update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: docId, note: newNote }),
+  });
+  if (r) {
+    toast(r.message);
+    await refreshRequestDocumentsModal(requestId);
+  }
+}
+
+async function deleteScannedDoc(docId, requestId){
+  if (!confirm('ยืนยันลบเอกสารหน้านี้ออกจากระบบ?')) return;
+  const r = await api('api/documents.php?action=delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: docId }),
+  });
+  if (r) {
+    toast(r.message);
+    await refreshRequestDocumentsModal(requestId);
+    if (state.view === 'reports' && state.reportTab === 'documents') {
+      renderDocumentsArchiveReport($('#report-tab-body'));
+    }
+  }
+}
+
+function printAllSignedDocs(requestId){
+  const docs = (state.docModalCache || []).filter(d => Number(d.request_id) === Number(requestId));
+  const images = docs.filter(d => d.mime_type && d.mime_type.startsWith('image/'));
+  if (!images.length) {
+    return toast('เอกสารชุดนี้เป็นไฟล์ PDF — กรุณากดเปิดแท็บใหม่หรือดาวน์โหลดเพื่อสั่งพิมพ์', 'warning');
+  }
+  const html = images.map(d => {
+    const meta = docTypeMeta(d.document_type);
+    return `<section class="page-container" style="text-align:center;page-break-after:always;padding:8mm">
+      <div style="font-size:10pt;color:#555;margin-bottom:4mm;text-align:left">คำขอ #${esc(requestId)} · ${esc(meta.label)} · หน้า ${esc(d.page_no)}</div>
+      <img src="${docFileUrl(d.id)}" style="max-width:100%;max-height:265mm;object-fit:contain">
+    </section>`;
+  }).join('');
+  printDocumentHtml(html, `ชุดเอกสารสแกน_คำขอ_${requestId}`);
+}
+
+async function renderDocumentsArchiveReport(container){
+  if (!container) return;
+  container.innerHTML = `<div class="empty">${icon('arrow-repeat')} กำลังโหลดคลังเอกสารสัญญา...</div>`;
+  const params = new URLSearchParams();
+  if (state.docArchiveYear) params.set('year', state.docArchiveYear);
+  if (state.docArchiveFilter) params.set('filter', state.docArchiveFilter);
+  if (state.docArchiveQuery) params.set('q', state.docArchiveQuery);
+
+  const r = await api('api/documents.php?action=archive&' + params.toString());
+  if (!r) return;
+  const rows = r.data || [];
+  const years = r.years || [];
+  const sum = r.summary || { total: 0, attached: 0, missing: 0, with_contract: 0 };
+
+  container.innerHTML = `
+    <div class="grid grid-3" style="margin-bottom:14px">
+      <div class="stat-card"><div class="stat-label">คำขอทั้งหมด (ตามตัวกรอง)</div><div class="stat-value">${sum.total}</div></div>
+      <div class="stat-card"><div class="stat-label">แนบเอกสารแล้ว</div><div class="stat-value text-success">${sum.attached}</div></div>
+      <div class="stat-card"><div class="stat-label">ยังไม่แนบเอกสาร</div><div class="stat-value">${sum.missing}</div></div>
+    </div>
+
+    <div class="toolbar no-print" style="margin-bottom:14px;gap:10px;flex-wrap:wrap">
+      <select class="form-select" id="doc-arch-year" style="max-width:180px" onchange="state.docArchiveYear=this.value;renderDocumentsArchiveReport($('#report-tab-body'))">
+        <option value="">ทุกปีงบประมาณ</option>
+        ${years.map(y => `<option value="${y}" ${String(state.docArchiveYear) === String(y) ? 'selected' : ''}>ปี ${esc(y)}</option>`).join('')}
+      </select>
+      <select class="form-select" id="doc-arch-filter" style="max-width:220px" onchange="state.docArchiveFilter=this.value;renderDocumentsArchiveReport($('#report-tab-body'))">
+        <option value="all" ${state.docArchiveFilter === 'all' ? 'selected' : ''}>แสดงทั้งหมด</option>
+        <option value="missing" ${state.docArchiveFilter === 'missing' ? 'selected' : ''}>ยังไม่แนบเอกสาร</option>
+        <option value="no_contract" ${state.docArchiveFilter === 'no_contract' ? 'selected' : ''}>ยังขาด กทบ.๐๔</option>
+        <option value="attached" ${state.docArchiveFilter === 'attached' ? 'selected' : ''}>แนบเอกสารแล้ว</option>
+      </select>
+      <input class="form-control" id="doc-arch-q" style="max-width:260px" placeholder="ค้นหาชื่อสมาชิก / เลขคำขอ" value="${esc(state.docArchiveQuery)}" onkeydown="if(event.key==='Enter'){state.docArchiveQuery=this.value.trim();renderDocumentsArchiveReport($('#report-tab-body'));}">
+      <button type="button" class="btn btn-secondary" onclick="state.docArchiveQuery=($('#doc-arch-q')?.value||'').trim();renderDocumentsArchiveReport($('#report-tab-body'))">${icon('search')} ค้นหา</button>
+    </div>
+
+    ${rows.length ? `
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>คำขอ</th>
+              <th>สมาชิก</th>
+              <th>ปี</th>
+              <th>สถานะคำขอ</th>
+              <th>เอกสารที่เก็บแล้ว</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(x => `
+              <tr>
+                <td><strong>#${esc(x.id)}</strong></td>
+                <td><strong>${esc(x.fullname)}</strong><div class="small text-muted">${esc(x.username || '')} · ${money(x.amount_requested)} บาท</div></td>
+                <td>${esc(x.year_be || '-')}</td>
+                <td>${badge(x.status)}</td>
+                <td>
+                  ${docCountBadge(x.doc_count)}
+                  <div class="small text-muted" style="margin-top:4px">
+                    ${Number(x.has_contract_count) > 0 ? '✅ กทบ.๐๔' : '⬜ กทบ.๐๔'} ·
+                    ${Number(x.has_guarantor_count) > 0 ? '✅ กทบ.๐๕' : '⬜ กทบ.๐๕'} ·
+                    ${Number(x.has_proposal_count) > 0 ? '✅ กทบ.๐๑/๐๒' : '⬜ กทบ.๐๑/๐๒'}
+                  </div>
+                </td>
+                <td>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openRequestDocumentsModal(${x.id})">${icon('camera')} เอกสารสแกน</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    ` : empty('ไม่พบรายการคำขอตามเงื่อนไขที่เลือก', 'folder2-open')}
+  `;
+}
 
 async function boot(){_selectObserver.observe(document.body,{childList:true,subtree:true});const r=await api('api/auth.php?action=status');state.stationMember=null;state.stationContext=false;if(r?.logged_in){state.user=r.user;renderShell()}else renderLogin();enhanceSelects(document);}
 document.addEventListener('DOMContentLoaded',boot);

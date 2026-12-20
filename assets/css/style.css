@@ -448,3 +448,210 @@
   .req-print-actions { flex-direction: column; }
   .req-print-actions .btn { width: 100%; }
 }
+
+
+/* =========================================================
+   Signed Document Scan & Archive (Mobile-Camera First)
+   ========================================================= */
+.doc-checklist-grid {
+  display: grid;
+  gap: 10px;
+}
+.doc-item-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+.doc-item-card.has-files {
+  border-color: rgba(23, 107, 58, 0.35);
+}
+.doc-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.doc-item-title {
+  font-weight: 600;
+  font-size: 14px;
+}
+.doc-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.doc-thumb-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.doc-thumb-tile {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+}
+.doc-thumb-preview {
+  border: 0;
+  background: #eef2f6;
+  padding: 0;
+  height: 110px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+.doc-thumb-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.doc-pdf-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px;
+  text-align: center;
+  word-break: break-word;
+}
+.doc-pdf-icon .bi {
+  font-size: 28px;
+}
+.doc-thumb-meta {
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.doc-thumb-note {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  word-break: break-word;
+}
+.doc-thumb-btns {
+  display: flex;
+  gap: 4px;
+  padding: 0 8px 8px;
+  flex-wrap: wrap;
+}
+.doc-thumb-btns .btn-sm {
+  padding: 4px 7px;
+  font-size: 12px;
+}
+.scan-capture-box {
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.scan-camera-cta {
+  width: 100%;
+  max-width: 340px;
+  padding: 14px 18px;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 12px;
+}
+.scan-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+.scan-thumb-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  background: var(--surface);
+}
+.scan-thumb-img-wrap {
+  position: relative;
+  height: 180px;
+  background: #eef2f6;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scan-thumb-img-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.scan-page-pill {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.scan-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.scan-toolbar .btn-sm {
+  padding: 4px 7px;
+  font-size: 12px;
+}
+.doc-viewer-box {
+  background: #0f172a;
+  border-radius: 10px;
+  padding: 8px;
+  max-height: 68vh;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.doc-viewer-img {
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  border-radius: 4px;
+}
+.doc-viewer-frame {
+  width: 100%;
+  height: 64vh;
+  border: 0;
+  background: #fff;
+  border-radius: 6px;
+}
+@media (max-width: 640px) {
+  .doc-thumb-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .scan-preview-grid {
+    grid-template-columns: 1fr;
+  }
+  .scan-thumb-img-wrap {
+    height: 240px;
+  }
+}

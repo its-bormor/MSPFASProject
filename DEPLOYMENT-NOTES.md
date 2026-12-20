@@ -97,6 +97,27 @@ GitHub Actions จะ deploy ขึ้น InfinityFree อัตโนมัต�
 
 > **หมายเหตุ:** error `USE village_fund` เป็นเรื่องปกติ ไม่กระทบ tables ครับ
 
+### Migration v5 — ระบบสแกนเอกสารที่ลงนามแล้ว & ชื่อประธานกองทุน (20 ธ.ค. 2569)
+> **⚠️ IMPORTANT:** GitHub Actions ไม่ได้ deploy โฟลเดอร์ `database/` ดังนั้นหลัง Push ต้องรัน SQL ด้านล่างใน **InfinityFree phpMyAdmin** (เลือก DB `if0_42755650_MSPFASProject` → แท็บ **SQL**) เพื่อไม่ให้หน้า `requestDetail` / `api/documents.php` เกิด error:
+
+```sql
+ALTER TABLE request_documents
+  ADD COLUMN page_no SMALLINT UNSIGNED NOT NULL DEFAULT 1 AFTER document_type,
+  ADD COLUMN original_name VARCHAR(255) NULL AFTER file_name,
+  ADD COLUMN mime_type VARCHAR(100) NULL AFTER original_name,
+  ADD COLUMN file_size INT UNSIGNED NULL AFTER mime_type,
+  ADD COLUMN uploaded_by INT UNSIGNED NULL AFTER note,
+  ADD COLUMN verified_by INT UNSIGNED NULL AFTER uploaded_by,
+  ADD COLUMN verified_at DATETIME NULL AFTER verified_by,
+  ADD INDEX idx_req_docs_type (request_id, document_type, page_no);
+
+UPDATE members
+SET fullname = 'นายสมเกียรติ ยางตาล'
+WHERE username = 'admin'
+  AND role = 'president'
+  AND fullname IN ('ผู้ดูแลระบบ', 'นายสมเกียรติ ยางตาล (ประธานกองทุน)');
+```
+
 ---
 
 ## 🐛 Bugs ที่แก้แล้ว

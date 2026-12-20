@@ -13,7 +13,7 @@ function requestAudit(PDO $pdo,array $user,string $action,string $details,?int $
 }
 try{$pdo=db();
  if($action==='list'){
-  $sql='SELECT r.id,r.fiscal_year_id,r.member_id,r.amount_requested,r.interest_rate,r.purpose,r.status,r.committee_status,r.president_status,r.revision_note,r.created_at,m.fullname,m.phone,fy.year_be FROM requests r JOIN members m ON m.id=r.member_id LEFT JOIN fiscal_years fy ON fy.id=r.fiscal_year_id';$p=[];
+  $sql='SELECT r.id,r.fiscal_year_id,r.member_id,r.amount_requested,r.interest_rate,r.purpose,r.status,r.committee_status,r.president_status,r.revision_note,r.created_at,m.fullname,m.username,m.phone,fy.year_be,(SELECT COUNT(*) FROM request_documents d WHERE d.request_id=r.id AND d.file_name IS NOT NULL AND d.file_name<>\'\') AS doc_count,(SELECT COUNT(*) FROM request_documents d WHERE d.request_id=r.id AND d.document_type IN (\'signed_contract\',\'signed_all_in_one\') AND d.file_name IS NOT NULL AND d.file_name<>\'\') AS has_signed_contract FROM requests r JOIN members m ON m.id=r.member_id LEFT JOIN fiscal_years fy ON fy.id=r.fiscal_year_id';$p=[];
   if($user['role']==='member'){$sql.=' WHERE r.member_id=?';$p[]=$user['id'];}
   elseif(!empty($_GET['member_id'])){$sql.=' WHERE r.member_id=?';$p[]=(int)$_GET['member_id'];}
   if(!empty($_GET['status'])){$sql.=strpos($sql,' WHERE ')!==false?' AND ':' WHERE ';$sql.=' r.status=?';$p[]=$_GET['status'];}
@@ -23,7 +23,7 @@ try{$pdo=db();
   $id=(int)($_GET['id']??0);$s=$pdo->prepare('SELECT r.*,m.fullname member_name,m.phone,m.address,m.marital_status,m.spouse_name,fy.year_be FROM requests r JOIN members m ON m.id=r.member_id LEFT JOIN fiscal_years fy ON fy.id=r.fiscal_year_id WHERE r.id=?');$s->execute([$id]);$r=$s->fetch();if(!$r)json_response(['status'=>'error','message'=>'ไม่พบคำขอ'],404);if($user['role']==='member'&&(int)$r['member_id']!==(int)$user['id'])json_response(['status'=>'error','message'=>'ไม่มีสิทธิ์เข้าถึง'],403);
   $s=$pdo->prepare('SELECT id,catalog_item_id,item_name_snapshot,unit_snapshot,unit_price_snapshot,quantity,line_total FROM request_items WHERE request_id=? ORDER BY id');$s->execute([$id]);$r['items']=$s->fetchAll();
   $s=$pdo->prepare('SELECT guarantor_no,fullname,national_id,phone,address FROM request_guarantors WHERE request_id=? ORDER BY guarantor_no');$s->execute([$id]);$r['guarantors']=$s->fetchAll();
-  $s=$pdo->prepare('SELECT document_type,file_name,status,note FROM request_documents WHERE request_id=? ORDER BY id');$s->execute([$id]);$r['documents']=$s->fetchAll();
+  $s=$pdo->prepare('SELECT id,document_type,page_no,file_name,original_name,mime_type,file_size,status,note,uploaded_by,verified_by,verified_at,created_at,updated_at FROM request_documents WHERE request_id=? AND file_name IS NOT NULL AND file_name<>\'\' ORDER BY document_type,page_no,id');$s->execute([$id]);$r['documents']=$s->fetchAll();
   $s=$pdo->prepare('SELECT * FROM installment_plans WHERE request_id=? LIMIT 1');$s->execute([$id]);$r['payment_plan']=$s->fetch()?:null;
   if($r['payment_plan']){$s=$pdo->prepare('SELECT * FROM installments WHERE plan_id=? ORDER BY installment_no');$s->execute([$r['payment_plan']['id']]);$r['installments']=$s->fetchAll();}else$r['installments']=[];
   json_response(['status'=>'success','data'=>$r]);

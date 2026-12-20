@@ -32,6 +32,24 @@
 
 ## 📅 บันทึกประวัติการทำงาน (Session History)
 
+### 📌 Session: 20 ธันวาคม 2569 (Committed & Pushed)
+* **ผู้ปฏิบัติงาน:** Antigravity AI
+* **รายการงานที่ทำเสร็จแล้ว:**
+  1. **ฟังก์ชันใหม่: ระบบสแกน/ถ่ายรูปเอกสารที่ลงนามแล้ว (Mobile-Camera First)**
+     * เพิ่ม `database/migrate_v5_signed_documents.php` และอัปเดต `database/schema.sql` ขยายตาราง `request_documents` (`page_no`, `original_name`, `mime_type`, `file_size`, `uploaded_by`, `verified_by`, `verified_at`, index `idx_req_docs_type`)
+     * เพิ่ม `storage/documents/.htaccess` (`Require all denied`) + `.gitkeep` และเพิ่ม exclude `**/uploads/**`, `**/storage/**` ใน `.github/workflows/deploy.yml`
+     * สร้าง `api/documents.php` (`list`, `archive`, `upload`, `file`, `update`, `delete`) — `committee` และ `president` จัดการได้ตลอดทุกสถานะคำขอ, `member` ดู/ดาวน์โหลด/พิมพ์เฉพาะคำขอตัวเอง (Read-only), ตรวจ MIME ด้วย `finfo`, จำกัด <= 5 MB/ไฟล์, สุ่มชื่อไฟล์, Authenticated Proxy กัน Path Traversal + `X-Content-Type-Options: nosniff`, บันทึก `audit_logs`
+     * อัปเดต `api/requests.php` เพิ่ม `doc_count`, `has_signed_contract` ใน `list` และ metadata เอกสารใน `detail`
+     * อัปเดต `assets/js/main.js` + `assets/css/style.css` เพิ่ม Modal ถ่ายรูปจากกล้องมือถือ (`capture="environment"`), Canvas Scan Enhancer (หมุน 90°, โหมดขาว-ดำคมชัด, จัดลำดับหน้า, บีบอัด <= 1600px JPEG 0.80), ตัวเลือกไฟล์อัลบั้ม/PDF, Viewer Modal, พิมพ์รวมชุดเอกสาร, ปุ่ม/badge ใน `requests`, `committeeRequest`, `approvals`, `presidentRequest`, `myRequests`, `requestDetail`, และแท็บใหม่ **คลังเอกสารสัญญา** ใน `reports`
+  2. **แก้ของเดิม #1:** เพิ่มช่องให้ผู้กู้ (สมาชิก) เซ็นต์กำกับเอกสาร **1 ช่อง** ท้ายหน้าแรกของแบบ `กทบ.๐๔` (`ktb04p1` ใน `assets/js/main.js`) โดยคงรูปแบบและ `.marginal-sign` เดิมไว้ทั้งหมด
+  3. **แก้ของเดิม #2:** แก้ชื่อประธานกองทุนในแบบฟอร์มไม่ให้ขึ้น `"ผู้ดูแลระบบ"` และไม่ซ้ำ `"(ประธานกองทุน)"` — อัปเดต `database/seed_admin.php`, `database/seed_mock_data.php`, `database/migrate_v5_signed_documents.php` (อัปเดต `admin` เป็น `นายสมเกียรติ ยางตาล`), และ `api/reports.php` (ดึงจาก `requests.president_by` ก่อน กรอง `'ผู้ดูแลระบบ'` และตัดวงเล็บตำแหน่งซ้ำ)
+  4. **แก้ของเดิม #3:** เพิ่มสิทธิ์ให้ประธาน (`president`) ประกาศลง LINE ได้ด้วย — อัปเดต `api/line_notify.php` เป็น `require_role(['committee', 'president'])`, เพิ่มเมนู `ประกาศ LINE` ให้ประธานใน `renderShell()` และ route guard ใน `nav()`
+  5. อัปเดต Cache-Buster ใน `index.php` เป็น `style.css?v=20261220-1` และ `main.js?v=20261220-1`
+  6. ผ่านการตรวจสอบ Syntax: PHP 8 files (`php -l`) และ `node -c assets/js/main.js` ไม่มี error
+* **งานที่ต้องทำต่อหลังเปิด XAMPP / บน Production:**
+  1. รัน `database/migrate_v5_signed_documents.php` บน Localhost และอัปเดตโครงสร้างตาราง `request_documents` + ชื่อบัญชี `admin` บน Production (InfinityFree)
+  2. ทดสอบใช้งานจริงบน Localhost (`http://localhost:3000`) และมือถือ (`375px`) แล้วจึง Commit/Push ตามคำสั่งผู้ใช้
+
 ### 📌 Session: 11 ธันวาคม 2569 (ต่อเนื่อง — Devin)
 * **ผู้ปฏิบัติงาน:** Devin
 * **รายการงานที่ทำเสร็จแล้ว:**
